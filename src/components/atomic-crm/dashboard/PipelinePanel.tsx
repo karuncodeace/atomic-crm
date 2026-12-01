@@ -215,7 +215,7 @@ export const PipelinePanel = ({
               <li key={key}>
                 {linkable ? (
                   <Link
-                    to={leadsLink({ stage: stages })}
+                    to={leadsLink({ "stage@in": `(${stages.join(",")})` })}
                     className={className}
                     {...hover}
                   >

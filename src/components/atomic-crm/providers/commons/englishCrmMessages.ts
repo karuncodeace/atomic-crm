@@ -218,6 +218,9 @@ export const englishCrmMessages = {
     },
     deals: {
       name: "Lead |||| Leads",
+      filtered_from_dashboard:
+        "Showing only the leads picked on the dashboard.",
+      show_all: "Show all leads",
       fields: {
         name: "Name",
         description: "Description",

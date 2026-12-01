@@ -224,6 +224,9 @@ export const frenchCrmMessages = {
     },
     deals: {
       name: "Lead |||| Leads",
+      filtered_from_dashboard:
+        "Seuls les leads choisis sur le tableau de bord sont affichés.",
+      show_all: "Afficher tous les leads",
       fields: {
         name: "Nom",
         description: "Description",

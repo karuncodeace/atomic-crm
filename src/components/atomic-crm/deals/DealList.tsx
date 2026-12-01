@@ -12,6 +12,7 @@ import { List } from "@/components/admin/list";
 import { ReferenceInput } from "@/components/admin/reference-input";
 import { FilterButton } from "@/components/admin/filter-form";
 import { SearchInput } from "@/components/admin/search-input";
+import { Button } from "@/components/ui/button";
 
 import { DataImportButton } from "../dataImport/DataImportButton";
 import { TopToolbar } from "../layout/TopToolbar";
@@ -63,12 +64,19 @@ const DealList = () => {
   );
 };
 
+/**
+ * Filters with an input on this page (and so a chip to clear them). Others,
+ * like the stage or owner set by a dashboard link, get a "Show all leads" bar.
+ */
+const FILTERS_WITH_INPUT = ["q", "company_id"];
+
 const DealLayout = () => {
+  const translate = useTranslate();
   const location = useLocation();
   const matchCreate = matchPath("/deals/create", location.pathname);
   const matchEdit = matchPath("/deals/:id", location.pathname);
 
-  const { data, isPending, filterValues } = useListContext();
+  const { data, isPending, filterValues, setFilters } = useListContext();
   const [viewMode] = useStore<DealViewMode>(DEAL_VIEW_STORE_KEY, "kanban");
   const hasFilters = filterValues && Object.keys(filterValues).length > 0;
 
@@ -84,8 +92,32 @@ const DealLayout = () => {
       </>
     );
 
+  const hiddenFilterKeys = Object.keys(filterValues ?? {}).filter(
+    (key) => !FILTERS_WITH_INPUT.includes(key),
+  );
+  const showAllLeads = () =>
+    setFilters(
+      Object.fromEntries(
+        Object.entries(filterValues).filter(
+          ([key]) => !hiddenFilterKeys.includes(key),
+        ),
+      ),
+    );
+
   return (
     <div className="w-full">
+      {hiddenFilterKeys.length > 0 && (
+        <div className="mb-3 flex items-center justify-between gap-3 rounded-lg border bg-muted/50 px-3 py-2 text-sm">
+          <span className="text-muted-foreground">
+            {translate("resources.deals.filtered_from_dashboard", {
+              _: "Showing only the leads picked on the dashboard.",
+            })}
+          </span>
+          <Button variant="outline" size="sm" onClick={showAllLeads}>
+            {translate("resources.deals.show_all", { _: "Show all leads" })}
+          </Button>
+        </div>
+      )}
       {viewMode === "list" ? (
         <DealTableView />
       ) : viewMode === "company" ? (

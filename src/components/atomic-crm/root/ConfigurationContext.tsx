@@ -29,12 +29,32 @@ export const LEGACY_DEAL_STAGE_VALUES = [
   "follow-up",
 ];
 
+/**
+ * The 5-stage list used before the 18-stage pipeline (2026-12). Browsers
+ * still hold it in their stored configuration, so a list made of exactly
+ * these values is the old default, not a customization.
+ */
+const PREVIOUS_DEFAULT_STAGE_VALUES = [
+  "new",
+  "callback",
+  "interested",
+  "not_interested",
+  "not_answered",
+];
+
+const isPreviousDefaultList = (items?: { value: string }[]): boolean =>
+  !!items?.length &&
+  items.length === PREVIOUS_DEFAULT_STAGE_VALUES.length &&
+  items.every((item) => PREVIOUS_DEFAULT_STAGE_VALUES.includes(item.value));
+
 const isLegacyDealStageList = (stages?: DealStage[]): boolean =>
+  isPreviousDefaultList(stages) ||
   (stages ?? []).some((stage) =>
     LEGACY_DEAL_STAGE_VALUES.includes(stage.value),
   );
 
 const isLegacyNoteStatusList = (statuses?: NoteStatus[]): boolean =>
+  isPreviousDefaultList(statuses) ||
   (statuses ?? []).some((status) =>
     ["cold", "warm", "hot", "in-contract"].includes(status.value),
   );
