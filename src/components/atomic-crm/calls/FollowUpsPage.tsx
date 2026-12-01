@@ -4,6 +4,7 @@ import {
   useDataProvider,
   useGetIdentity,
   useGetList,
+  useStore,
   useTranslate,
 } from "ra-core";
 import { Link } from "react-router";
@@ -22,6 +23,8 @@ import type { Contact, Deal, Sale, SalesRole } from "../types";
 import { CallOutcomeDialog, type OutcomeDeal } from "./CallOutcomeDialog";
 import { todayInCallTimezone } from "./callEngine";
 import { EmptyState, PageHeader } from "../misc/PageHeader";
+import { DateRangeFilter } from "../misc/DateRangeFilter";
+import { ALL_TIME, dateRangeFilter, type DateRange } from "../misc/dateRange";
 
 type FollowUpTab = "callback" | "not_answered" | "future_opportunity";
 
@@ -50,10 +53,14 @@ export const FollowUpsPage = () => {
   const [tab, setTab] = useState<FollowUpTab>("callback");
   const role = (identity as { role?: SalesRole } | undefined)?.role;
 
+  const [dateRange, setDateRange] = useStore<DateRange>(
+    "followups.dateRange",
+    ALL_TIME,
+  );
   const lists: Record<FollowUpTab, ReturnType<typeof useFollowUps>> = {
-    callback: useFollowUps("callback"),
-    not_answered: useFollowUps("not_answered"),
-    future_opportunity: useFollowUps("future_opportunity"),
+    callback: useFollowUps("callback", dateRange),
+    not_answered: useFollowUps("not_answered", dateRange),
+    future_opportunity: useFollowUps("future_opportunity", dateRange),
   };
   const current = lists[tab];
 
@@ -69,20 +76,32 @@ export const FollowUpsPage = () => {
         })}
       />
 
-      <Tabs value={tab} onValueChange={(value) => setTab(value as FollowUpTab)}>
-        <TabsList>
-          {FOLLOW_UP_TABS.map((value) => (
-            <TabsTrigger key={value} value={value}>
-              {translate(`crm.followups.tabs.${value}`, {
-                _: TAB_FALLBACK_LABELS[value],
-              })}
-              <Badge variant="secondary" className="ml-2 rounded-full px-2">
-                {lists[value].total}
-              </Badge>
-            </TabsTrigger>
-          ))}
-        </TabsList>
-      </Tabs>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Tabs
+          value={tab}
+          onValueChange={(value) => setTab(value as FollowUpTab)}
+        >
+          <TabsList>
+            {FOLLOW_UP_TABS.map((value) => (
+              <TabsTrigger key={value} value={value}>
+                {translate(`crm.followups.tabs.${value}`, {
+                  _: TAB_FALLBACK_LABELS[value],
+                })}
+                <Badge variant="secondary" className="ml-2 rounded-full px-2">
+                  {lists[value].total}
+                </Badge>
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+        <DateRangeFilter
+          value={dateRange}
+          onChange={setDateRange}
+          label={translate("crm.followups.last_called_label", {
+            _: "Last called",
+          })}
+        />
+      </div>
 
       {current.isPending ? (
         <div className="flex flex-col gap-3">
@@ -118,11 +137,15 @@ export const FollowUpsPage = () => {
   );
 };
 
-const useFollowUps = (status: FollowUpTab) => {
+const useFollowUps = (status: FollowUpTab, dateRange: DateRange) => {
   const { data, total, isPending, error } = useGetList<Contact>("contacts", {
     pagination: { page: 1, perPage: PAGE_SIZE },
     sort: { field: "next_attempt_at", order: "ASC" },
-    filter: { status, "lead_stage@not.is": null },
+    filter: {
+      status,
+      "lead_stage@not.is": null,
+      ...dateRangeFilter("last_attempt_at", dateRange),
+    },
   });
   return { data: data ?? [], total: total ?? 0, isPending, error };
 };

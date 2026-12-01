@@ -517,10 +517,20 @@ export const englishCrmMessages = {
     calls: {
       empty_title: "Your call list is empty",
     },
+    date_range: {
+      all: "All time",
+      "7": "Last 7 days",
+      "15": "Last 15 days",
+      "30": "Last 30 days",
+      custom: "Custom range",
+      from: "From",
+      to: "To",
+    },
     followups: {
       title: "Follow-ups",
       subtitle:
         "Leads to call again. They are not part of the daily call list.",
+      last_called_label: "Last called",
       tabs: {
         callback: "Callback",
         not_answered: "Not connected",
@@ -625,6 +635,11 @@ export const englishCrmMessages = {
         pipeline_hint: "Where every open lead stands right now",
         contacted: "contacted",
         stage_other: "Other",
+        per_person_hint: "Faded bar = calls, solid part = connected",
+        roles: {
+          bde: "BDE",
+          manager: "Manager",
+        },
         phases: {
           calling: "Calling",
           interested: "Interested",

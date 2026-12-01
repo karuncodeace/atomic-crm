@@ -15,6 +15,8 @@ import { SearchInput } from "@/components/admin/search-input";
 import { Button } from "@/components/ui/button";
 
 import { DataImportButton } from "../dataImport/DataImportButton";
+import { DateRangeFilter } from "../misc/DateRangeFilter";
+import { ALL_TIME, dateRangeFilter, type DateRange } from "../misc/dateRange";
 import { TopToolbar } from "../layout/TopToolbar";
 import { DealArchivedList } from "./DealArchivedList";
 import { DealCreate } from "./DealCreate";
@@ -30,9 +32,13 @@ import {
   type DealViewMode,
 } from "./DealViewToggle";
 
+/** Leads date filter (on the last updated date), remembered per browser. */
+const DATE_RANGE_STORE_KEY = "deals.dateRange";
+
 const DealList = () => {
   const { identity } = useGetIdentity();
   const translate = useTranslate();
+  const [dateRange] = useStore<DateRange>(DATE_RANGE_STORE_KEY, ALL_TIME);
 
   if (!identity) return null;
 
@@ -53,7 +59,10 @@ const DealList = () => {
       // input left to clear it.
       storeKey="deals.listParams.v2"
       perPage={100}
-      filter={{ "archived_at@is": null }}
+      filter={{
+        "archived_at@is": null,
+        ...dateRangeFilter("updated_at", dateRange),
+      }}
       sort={{ field: "index", order: "DESC" }}
       filters={dealFilters}
       actions={<DealActions />}
@@ -78,7 +87,10 @@ const DealLayout = () => {
 
   const { data, isPending, filterValues, setFilters } = useListContext();
   const [viewMode] = useStore<DealViewMode>(DEAL_VIEW_STORE_KEY, "kanban");
-  const hasFilters = filterValues && Object.keys(filterValues).length > 0;
+  const [dateRange] = useStore<DateRange>(DATE_RANGE_STORE_KEY, ALL_TIME);
+  const hasFilters =
+    (filterValues && Object.keys(filterValues).length > 0) ||
+    dateRange.preset !== "all";
 
   if (isPending) {
     return viewMode === "list" ? <DealTableSkeleton /> : <DealBoardSkeleton />;
@@ -132,8 +144,26 @@ const DealLayout = () => {
   );
 };
 
+const DealDateRangeFilter = () => {
+  const translate = useTranslate();
+  const [dateRange, setDateRange] = useStore<DateRange>(
+    DATE_RANGE_STORE_KEY,
+    ALL_TIME,
+  );
+  return (
+    <DateRangeFilter
+      value={dateRange}
+      onChange={setDateRange}
+      label={translate("resources.deals.fields.updated_at", {
+        _: "Last updated",
+      })}
+    />
+  );
+};
+
 const DealActions = () => (
   <TopToolbar>
+    <DealDateRangeFilter />
     <FilterButton />
     <DealViewToggle />
     <DataImportButton resource="deals" />

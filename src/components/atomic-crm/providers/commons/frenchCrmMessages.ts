@@ -525,10 +525,20 @@ export const frenchCrmMessages = {
     calls: {
       empty_title: "Votre liste d'appels est vide",
     },
+    date_range: {
+      all: "Toutes les dates",
+      "7": "7 derniers jours",
+      "15": "15 derniers jours",
+      "30": "30 derniers jours",
+      custom: "Période personnalisée",
+      from: "Du",
+      to: "Au",
+    },
     followups: {
       title: "Relances",
       subtitle:
         "Prospects à rappeler. Ils ne font pas partie de la liste d'appels du jour.",
+      last_called_label: "Dernier appel",
       tabs: {
         callback: "Rappel",
         not_answered: "Non joint",
@@ -633,6 +643,11 @@ export const frenchCrmMessages = {
         pipeline_hint: "Où en est chaque prospect ouvert",
         contacted: "contactés",
         stage_other: "Autre",
+        per_person_hint: "Barre claire = appels, partie pleine = joints",
+        roles: {
+          bde: "BDE",
+          manager: "Manager",
+        },
         phases: {
           calling: "Appels",
           interested: "Intéressés",
