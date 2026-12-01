@@ -43,7 +43,7 @@ describe("MeetingItem", () => {
     await expect
       .element(screen.getByRole("link", { name: "Join" }))
       .toHaveAttribute("href", "https://meet.google.com/abc-defg-hij");
-    await expect.element(screen.getByText("Host: Ravi K")).toBeVisible();
+    await expect.element(screen.getByText("Ravi K")).toBeVisible();
   });
 
   it("asks for the outcome once a scheduled meeting is over", async () => {

@@ -275,10 +275,13 @@ const complete = async (req: Request, body: unknown) => {
       .eq("id", deal.id);
     if (linkError) throw linkError;
   }
-  if (input.status === "completed") {
-    await moveStage(deal.id, stageAfterCompletion(meeting.type, deal.stage));
-  }
-  return { data };
+  const stage =
+    input.status === "completed"
+      ? stageAfterCompletion(meeting.type, deal.stage)
+      : null;
+  await moveStage(deal.id, stage);
+  // the stage the lead moved to (null: unchanged), for the success screen
+  return { data, stage };
 };
 
 const googleAuthUrl = async (me: Sale) => {

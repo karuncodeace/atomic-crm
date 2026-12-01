@@ -331,7 +331,7 @@ export const createDataProvider = ({
         },
         previousData: { id: input.id },
       });
-      return { data };
+      return { data, stage: null as string | null };
     },
     getGoogleAuthUrl: async () => {
       throw new Error("Google Calendar is not available in the demo");

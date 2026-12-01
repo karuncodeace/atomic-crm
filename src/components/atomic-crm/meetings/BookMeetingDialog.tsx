@@ -57,6 +57,8 @@ interface BookMeetingDialogProps {
   deal: Deal;
   /** Given: reschedule this meeting instead of booking a new one. */
   meeting?: Meeting;
+  /** Type picked when the dialog opens (e.g. "demo" after a discovery). */
+  initialType?: MeetingType;
 }
 
 /**
@@ -69,6 +71,7 @@ export const BookMeetingDialog = ({
   onOpenChange,
   deal,
   meeting,
+  initialType,
 }: BookMeetingDialogProps) => (
   <Dialog open={open} onOpenChange={onOpenChange}>
     <DialogContent className="sm:max-w-lg">
@@ -76,6 +79,7 @@ export const BookMeetingDialog = ({
         <BookMeetingForm
           deal={deal}
           meeting={meeting}
+          initialType={initialType}
           onDone={() => onOpenChange(false)}
         />
       ) : null}
@@ -92,10 +96,12 @@ const contactEmails = (contacts: Contact[] | undefined) =>
 const BookMeetingForm = ({
   deal,
   meeting,
+  initialType,
   onDone,
 }: {
   deal: Deal;
   meeting?: Meeting;
+  initialType?: MeetingType;
   onDone: () => void;
 }) => {
   const isReschedule = !!meeting;
@@ -115,7 +121,9 @@ const BookMeetingForm = ({
   });
 
   const start = meeting ? new Date(meeting.starts_at) : nextHalfHour();
-  const [type, setType] = useState<MeetingType>(meeting?.type ?? "discovery");
+  const [type, setType] = useState<MeetingType>(
+    meeting?.type ?? initialType ?? "discovery",
+  );
   const [title, setTitle] = useState(meeting?.title ?? "");
   const [titleEdited, setTitleEdited] = useState(isReschedule);
   const [day, setDay] = useState(toDateInput(start));

@@ -44,17 +44,24 @@ export const DealMeetings = ({ deal }: { deal: Deal }) => {
           </p>
         ) : (
           <div className="flex flex-col gap-2">
-            {upcoming.map((meeting) => (
-              <MeetingItem key={meeting.id} meeting={meeting} />
-            ))}
-            {past.length > 0 && (
-              <p className="mt-1 text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                Past
-              </p>
-            )}
-            {past.map((meeting) => (
-              <MeetingItem key={meeting.id} meeting={meeting} />
-            ))}
+            {/* one keyed list: a meeting moving from upcoming to past keeps
+                its row (and an open wrap-up dialog) instead of remounting */}
+            {[
+              ...upcoming.map((meeting) => (
+                <MeetingItem key={meeting.id} meeting={meeting} />
+              )),
+              past.length > 0 ? (
+                <p
+                  key="past-label"
+                  className="mt-1 text-xs font-medium tracking-wide text-muted-foreground uppercase"
+                >
+                  Past
+                </p>
+              ) : null,
+              ...past.map((meeting) => (
+                <MeetingItem key={meeting.id} meeting={meeting} />
+              )),
+            ]}
           </div>
         )}
       </CardContent>

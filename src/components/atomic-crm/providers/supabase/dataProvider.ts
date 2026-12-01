@@ -400,7 +400,10 @@ const getDataProviderWithCustomMethods = () => {
     cancelMeeting: (id: Identifier) =>
       meetingsAction<{ data: Meeting }>({ action: "cancel", id }),
     completeMeeting: (input: CompleteMeetingInput) =>
-      meetingsAction<{ data: Meeting }>({ action: "complete", ...input }),
+      meetingsAction<{ data: Meeting; stage: string | null }>({
+        action: "complete",
+        ...input,
+      }),
     /** Google sign-in link that connects the current user's calendar. */
     async getGoogleAuthUrl(): Promise<string> {
       return (

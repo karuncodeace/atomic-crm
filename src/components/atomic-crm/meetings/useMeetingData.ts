@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useDataProvider, useGetList, type Identifier } from "ra-core";
 
@@ -83,4 +84,14 @@ export const useRefreshMeetings = () => {
       queryClient.invalidateQueries({ queryKey: ["deals"] }),
       queryClient.invalidateQueries({ queryKey: ["googleBusy"] }),
     ]);
+};
+
+/** The current time, ticking every `everyMs` (for countdowns). */
+export const useNow = (everyMs = 30_000) => {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), everyMs);
+    return () => window.clearInterval(timer);
+  }, [everyMs]);
+  return now;
 };

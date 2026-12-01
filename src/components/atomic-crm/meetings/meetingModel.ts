@@ -121,3 +121,66 @@ export const startOfWeek = (date: Date) => {
   start.setDate(start.getDate() - offset);
   return start;
 };
+
+/** Colour of each meeting type: accent bar, soft background, text. */
+export const MEETING_TYPE_THEME: Record<
+  MeetingType,
+  { bar: string; soft: string; text: string }
+> = {
+  discovery: {
+    bar: "bg-violet-500",
+    soft: "bg-violet-500/10",
+    text: "text-violet-700 dark:text-violet-300",
+  },
+  demo: {
+    bar: "bg-pink-500",
+    soft: "bg-pink-500/10",
+    text: "text-pink-700 dark:text-pink-300",
+  },
+  follow_up: {
+    bar: "bg-sky-500",
+    soft: "bg-sky-500/10",
+    text: "text-sky-700 dark:text-sky-300",
+  },
+  other: {
+    bar: "bg-slate-400",
+    soft: "bg-slate-500/10",
+    text: "text-slate-700 dark:text-slate-300",
+  },
+};
+
+/** "Live now", "in 25 min", "in 3 h 10 min", "tomorrow 10:30 am"... */
+export const startsIn = (
+  meeting: Pick<Meeting, "starts_at" | "ends_at">,
+  now = Date.now(),
+): string => {
+  const start = Date.parse(meeting.starts_at);
+  const end = Date.parse(meeting.ends_at);
+  if (start <= now && now < end) return "Live now";
+  const minutes = Math.round((start - now) / 60_000);
+  if (minutes < 60) return `in ${Math.max(minutes, 1)} min`;
+  if (minutes < 12 * 60) {
+    const hours = Math.floor(minutes / 60);
+    const rest = minutes % 60;
+    return rest ? `in ${hours} h ${rest} min` : `in ${hours} h`;
+  }
+  return `${dayLabel(meeting.starts_at)}, ${new Date(
+    meeting.starts_at,
+  ).toLocaleTimeString("en-IN", TIME)}`;
+};
+
+/** Length in minutes. */
+export const durationMinutes = (
+  meeting: Pick<Meeting, "starts_at" | "ends_at">,
+) =>
+  Math.round(
+    (Date.parse(meeting.ends_at) - Date.parse(meeting.starts_at)) / 60_000,
+  );
+
+/** Never render a javascript: (or other non-web) link. */
+export const isWebLink = (value?: string | null): value is string =>
+  !!value && /^https?:\/\//i.test(value);
+
+/** A scheduled meeting that has ended: its outcome is still to record. */
+export const needsOutcome = (meeting: Meeting, now = Date.now()) =>
+  meeting.status === "scheduled" && Date.parse(meeting.ends_at) < now;
