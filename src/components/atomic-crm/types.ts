@@ -65,6 +65,64 @@ export type CallLog = {
   created_at: string;
 } & Pick<RaRecord, "id">;
 
+export type MeetingType = "discovery" | "demo" | "follow_up" | "other";
+export type MeetingStatus = "scheduled" | "completed" | "cancelled" | "no_show";
+
+/** A meeting booked from the CRM, maybe on the host's Google Calendar. */
+export type Meeting = {
+  deal_id: Identifier;
+  contact_id?: Identifier | null;
+  host_sales_id: Identifier;
+  created_by?: Identifier | null;
+  type: MeetingType;
+  title: string;
+  starts_at: string;
+  ends_at: string;
+  meet_link?: string | null;
+  attendee_emails: string[];
+  agenda?: string | null;
+  status: MeetingStatus;
+  outcome_notes?: string | null;
+  google_event_id?: string | null;
+  created_at: string;
+  updated_at: string;
+} & Pick<RaRecord, "id">;
+
+export interface BookMeetingInput {
+  deal_id: Identifier;
+  contact_id?: Identifier | null;
+  host_sales_id: Identifier;
+  type: MeetingType;
+  title: string;
+  starts_at: string;
+  duration_minutes: number;
+  attendee_emails: string[];
+  agenda?: string | null;
+  meet_link?: string | null;
+}
+
+export interface RescheduleMeetingInput {
+  id: Identifier;
+  title: string;
+  starts_at: string;
+  duration_minutes: number;
+  attendee_emails: string[];
+  agenda?: string | null;
+  meet_link?: string | null;
+}
+
+export interface CompleteMeetingInput {
+  id: Identifier;
+  status: "completed" | "no_show";
+  outcome_notes?: string | null;
+  recording_url?: string | null;
+}
+
+export interface GoogleConnection {
+  sales_id: Identifier;
+  google_email: string;
+}
+
 export type CallRecordingStatus = "pending" | "stored" | "failed";
 
 /** An answered call recorded by SalesTrail, matched to a lead. */

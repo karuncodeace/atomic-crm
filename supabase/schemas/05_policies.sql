@@ -19,6 +19,9 @@ alter table public.import_batches enable row level security;
 alter table public.call_assignments enable row level security;
 alter table public.call_logs enable row level security;
 alter table public.call_recordings enable row level security;
+alter table public.meetings enable row level security;
+-- No policies: service role only
+alter table public.google_connections enable row level security;
 -- No policies: service role only
 alter table public.salestrail_sync_state enable row level security;
 alter table public.brochures enable row level security;
@@ -96,6 +99,16 @@ create policy "Enable read for own, lead owner or admins" on public.call_recordi
         (select public.crm_role()) = 'admin'
         or sales_id = (select public.current_sales_id())
         or exists (select 1 from public.deals d where d.id = call_recordings.deal_id)
+    );
+
+-- Admins, the host, whoever booked it, and anyone who can see the lead
+create policy "Enable read for host, booker, lead owner or admins" on public.meetings
+    for select to authenticated
+    using (
+        (select public.crm_role()) = 'admin'
+        or host_sales_id = (select public.current_sales_id())
+        or created_by = (select public.current_sales_id())
+        or exists (select 1 from public.deals d where d.id = meetings.deal_id)
     );
 
 -- Brochures

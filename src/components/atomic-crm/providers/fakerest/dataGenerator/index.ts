@@ -25,6 +25,7 @@ export default (): Db => {
   db.call_assignments = [];
   db.call_logs = generateCallLogs(db);
   db.call_recordings = [];
+  db.meetings = [];
   db.configuration = [
     {
       id: 1,

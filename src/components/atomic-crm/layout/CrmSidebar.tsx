@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import {
   ArrowUpRight,
+  CalendarDays,
   ChevronDown,
   ChevronsUpDown,
   Contact,
@@ -153,6 +154,12 @@ const NavigationGrid = () => {
         label={translate("crm.interested.title", { _: "Interested" })}
         isActive={!!matchPath("/interested/*", location.pathname)}
         badge={<InterestedCountBadge />}
+      />
+      <NavTile
+        to="/meetings"
+        icon={CalendarDays}
+        label="Meetings"
+        isActive={!!matchPath("/meetings/*", location.pathname)}
       />
     </nav>
   );

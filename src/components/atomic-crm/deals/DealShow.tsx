@@ -37,6 +37,7 @@ import { useConfigurationContext } from "../root/ConfigurationContext";
 import type { Company, Deal } from "../types";
 import { ContactList } from "./ContactList";
 import { DealCallRecordings } from "./DealCallRecordings";
+import { DealMeetings } from "../meetings/DealMeetings";
 import { findDealLabel } from "./dealUtils";
 
 /** Full page of a deal (lead), with its company details beside it. */
@@ -91,6 +92,7 @@ const DealShowContent = () => {
               )}
             </CardContent>
           </Card>
+          <DealMeetings deal={record} />
           <DealCallRecordings dealId={record.id} />
           <Card>
             <CardContent>

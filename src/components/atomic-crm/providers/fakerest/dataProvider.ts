@@ -17,7 +17,15 @@ import { assignDailyCallsInMemory } from "../../calls/assignDailyCallsInMemory";
 import { recordCallOutcomeInMemory } from "../../calls/recordCallOutcomeInMemory";
 import { todayInCallTimezone } from "../../calls/callEngine";
 import { computeDashboardStatsInMemory } from "../../dashboard/dashboardStats";
-import type { CallOutcome, SalesRole } from "../../types";
+import type {
+  BookMeetingInput,
+  CallOutcome,
+  CompleteMeetingInput,
+  GoogleConnection,
+  Meeting,
+  RescheduleMeetingInput,
+  SalesRole,
+} from "../../types";
 import { importLeadsInMemory } from "../../leads/importLeadsInMemory";
 import type { LeadImportResult, LeadImportRow } from "../../leads/leadImport";
 
@@ -268,6 +276,72 @@ export const createDataProvider = ({
       return importLeadsInMemory(dataProvider, fileName, rows, identity?.id);
     },
     assignDailyCalls: async () => assignDailyCallsInMemory(dataProvider),
+    // Demo mode: meetings live in memory, never on Google Calendar
+    bookMeeting: async (input: BookMeetingInput) => {
+      const identity = await getIdentity();
+      const startsAt = new Date(input.starts_at);
+      const now = new Date().toISOString();
+      const { duration_minutes, ...rest } = input;
+      const { data } = await dataProvider.create<Meeting>("meetings", {
+        data: {
+          ...rest,
+          created_by: identity?.id ?? null,
+          ends_at: new Date(
+            startsAt.getTime() + duration_minutes * 60_000,
+          ).toISOString(),
+          status: "scheduled",
+          meet_link: input.meet_link ?? null,
+          created_at: now,
+          updated_at: now,
+        },
+      });
+      return { data, google: false };
+    },
+    rescheduleMeeting: async (input: RescheduleMeetingInput) => {
+      const { id, duration_minutes, ...rest } = input;
+      const startsAt = new Date(input.starts_at);
+      const { data } = await dataProvider.update<Meeting>("meetings", {
+        id,
+        data: {
+          ...rest,
+          ends_at: new Date(
+            startsAt.getTime() + duration_minutes * 60_000,
+          ).toISOString(),
+          updated_at: new Date().toISOString(),
+        },
+        previousData: { id },
+      });
+      return { data, google: false };
+    },
+    cancelMeeting: async (id: Identifier) => {
+      const { data } = await dataProvider.update<Meeting>("meetings", {
+        id,
+        data: { status: "cancelled", updated_at: new Date().toISOString() },
+        previousData: { id },
+      });
+      return { data };
+    },
+    completeMeeting: async (input: CompleteMeetingInput) => {
+      const { data } = await dataProvider.update<Meeting>("meetings", {
+        id: input.id,
+        data: {
+          status: input.status,
+          outcome_notes: input.outcome_notes ?? null,
+          updated_at: new Date().toISOString(),
+        },
+        previousData: { id: input.id },
+      });
+      return { data };
+    },
+    getGoogleAuthUrl: async () => {
+      throw new Error("Google Calendar is not available in the demo");
+    },
+    disconnectGoogle: async () => undefined,
+    getGoogleConnections: async (): Promise<GoogleConnection[]> => [],
+    getBusyTimes: async () => ({
+      connected: false,
+      busy: [] as { start: string; end: string }[],
+    }),
     getDashboardStats: async (days?: { from: string; to: string }) =>
       computeDashboardStatsInMemory(
         dataProvider,

@@ -184,3 +184,7 @@ verify_jwt = false
 verify_jwt = false
 [functions.salestrail_sync]
 verify_jwt = false
+[functions.meetings]
+verify_jwt = false
+[functions.google_oauth]
+verify_jwt = false

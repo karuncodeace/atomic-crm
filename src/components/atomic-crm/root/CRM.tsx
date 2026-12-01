@@ -59,6 +59,7 @@ import { useIsMobile } from "@/hooks/use-mobile.ts";
 import { MyCallsPage } from "../calls/MyCallsPage.tsx";
 import { FollowUpsPage } from "../calls/FollowUpsPage.tsx";
 import { InterestedPage } from "../deals/InterestedPage.tsx";
+import { MeetingsPage } from "../meetings/MeetingsPage.tsx";
 import { ContactListMobile } from "../contacts/ContactList.tsx";
 import { ContactShow } from "../contacts/ContactShow.tsx";
 import { CompanyShow } from "../companies/CompanyShow.tsx";
@@ -268,6 +269,7 @@ const DesktopAdmin = (
         <Route path={AxiCorePage.path} element={<AxiCorePage />} />
         <Route path={FollowUpsPage.path} element={<FollowUpsPage />} />
         <Route path={InterestedPage.path} element={<InterestedPage />} />
+        <Route path={MeetingsPage.path} element={<MeetingsPage />} />
       </CustomRoutes>
       <Resource name="deals" {...deals} />
       <Resource name="brochures" {...brochures} />
@@ -278,6 +280,7 @@ const DesktopAdmin = (
       <Resource name="call_assignments" list={MyCallsPage} />
       <Resource name="call_logs" />
       <Resource name="call_recordings" />
+      <Resource name="meetings" />
       <Resource name="tasks" />
       <Resource name="sales" {...sales} />
       <Resource name="tags" />
@@ -350,6 +353,7 @@ const MobileAdmin = (
           <Route path={AxiCorePage.path} element={<AxiCorePage />} />
           <Route path={FollowUpsPage.path} element={<FollowUpsPage />} />
           <Route path={InterestedPage.path} element={<InterestedPage />} />
+          <Route path={MeetingsPage.path} element={<MeetingsPage />} />
         </CustomRoutes>
         <Resource
           name="contacts"
@@ -365,6 +369,7 @@ const MobileAdmin = (
         <Resource name="call_assignments" list={MyCallsPage} />
         <Resource name="call_logs" />
         <Resource name="call_recordings" />
+        <Resource name="meetings" />
         <Resource name="tasks" />
       </Admin>
     </PersistQueryClientProvider>

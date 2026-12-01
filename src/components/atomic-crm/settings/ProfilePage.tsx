@@ -37,6 +37,7 @@ import {
 import ImageEditorField from "../misc/ImageEditorField";
 import type { CrmDataProvider } from "../providers/types";
 import { getSalesErrorNotification } from "../sales/salesErrorNotification";
+import { GoogleCalendarCard } from "../meetings/GoogleCalendarCard";
 import type { Sale, SalesFormData } from "../types";
 
 export const ProfilePage = () => {
@@ -93,6 +94,7 @@ export const ProfilePage = () => {
       <Form onSubmit={handleOnSubmit} record={data}>
         <ProfileForm isEditMode={isEditMode} setEditMode={setEditMode} />
       </Form>
+      <GoogleCalendarCard />
     </div>
   );
 };

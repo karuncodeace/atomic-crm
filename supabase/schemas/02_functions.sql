@@ -251,3 +251,12 @@ begin
     return v_id;
 end;
 $$;
+
+CREATE OR REPLACE FUNCTION "public"."google_connected_sales"() RETURNS TABLE("sales_id" bigint, "google_email" "text")
+    LANGUAGE "sql" STABLE SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+    select g.sales_id, g.google_email
+    from public.google_connections g
+    where public.crm_role() is not null;
+$$;

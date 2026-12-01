@@ -7,11 +7,16 @@ import {
   type ResourceCallbacks,
 } from "ra-core";
 import type {
+  BookMeetingInput,
   Company,
+  CompleteMeetingInput,
   ContactNote,
   Deal,
   DealNote,
+  GoogleConnection,
+  Meeting,
   RAFile,
+  RescheduleMeetingInput,
   Sale,
   SalesFormData,
   SearchResourceName,
@@ -99,6 +104,25 @@ const saveCompanyWithContacts = async (
     throw new Error(error.message);
   }
   return data;
+};
+
+/**
+ * Calls the meetings edge function; its error message (e.g. "Invalid
+ * duration", a Google Calendar error) becomes the thrown error.
+ */
+const meetingsAction = async <T = unknown>(
+  body: Record<string, unknown>,
+): Promise<T> => {
+  const { data, error } = await getSupabaseClient().functions.invoke<T>(
+    "meetings",
+    { method: "POST", body },
+  );
+  if (error) {
+    const context = (error as { context?: Response }).context;
+    const details = await context?.json?.().catch(() => null);
+    throw new Error(details?.message ?? error.message);
+  }
+  return data as T;
 };
 
 const getDataProviderWithCustomMethods = () => {
@@ -363,6 +387,45 @@ const getDataProviderWithCustomMethods = () => {
       }
       return data as DashboardStats;
     },
+    bookMeeting: (input: BookMeetingInput) =>
+      meetingsAction<{ data: Meeting; google: boolean }>({
+        action: "book",
+        ...input,
+      }),
+    rescheduleMeeting: (input: RescheduleMeetingInput) =>
+      meetingsAction<{ data: Meeting; google: boolean }>({
+        action: "reschedule",
+        ...input,
+      }),
+    cancelMeeting: (id: Identifier) =>
+      meetingsAction<{ data: Meeting }>({ action: "cancel", id }),
+    completeMeeting: (input: CompleteMeetingInput) =>
+      meetingsAction<{ data: Meeting }>({ action: "complete", ...input }),
+    /** Google sign-in link that connects the current user's calendar. */
+    async getGoogleAuthUrl(): Promise<string> {
+      return (
+        await meetingsAction<{ url: string }>({ action: "google_auth_url" })
+      ).url;
+    },
+    disconnectGoogle: () => meetingsAction({ action: "google_disconnect" }),
+    /** Who has connected Google Calendar (no tokens). */
+    async getGoogleConnections(): Promise<GoogleConnection[]> {
+      const { data, error } = await getSupabaseClient().rpc(
+        "google_connected_sales",
+      );
+      if (error) throw new Error(error.message);
+      return (data ?? []) as GoogleConnection[];
+    },
+    /** Busy periods on the host's Google Calendar (empty if not connected). */
+    getBusyTimes: (params: {
+      host_sales_id: Identifier;
+      from: string;
+      to: string;
+    }) =>
+      meetingsAction<{
+        connected: boolean;
+        busy: { start: string; end: string }[];
+      }>({ action: "busy", ...params }),
     /** A call made from the Follow-ups page: same outcome logic as a queue call. */
     async recordFollowupOutcome(params: {
       contactId: Identifier;

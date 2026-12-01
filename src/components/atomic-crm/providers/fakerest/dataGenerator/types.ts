@@ -9,6 +9,7 @@ import type {
   Deal,
   DealNote,
   ImportBatch,
+  Meeting,
   Sale,
   Tag,
   Task,
@@ -29,5 +30,6 @@ export interface Db {
   call_assignments: CallAssignment[];
   call_logs: CallLog[];
   call_recordings: CallRecording[];
+  meetings: Meeting[];
   configuration: Array<{ id: number; config: ConfigurationContextValue }>;
 }

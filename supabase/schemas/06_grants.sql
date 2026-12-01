@@ -171,6 +171,19 @@ revoke all on sequence public.call_assignments_id_seq from anon;
 
 grant all on table public.salestrail_sync_state to service_role;
 revoke all on table public.salestrail_sync_state from anon, authenticated;
+grant select on table public.meetings to authenticated;
+grant all on table public.meetings to service_role;
+grant all on sequence public.meetings_id_seq to service_role;
+revoke all on table public.meetings from anon;
+revoke insert, update, delete on table public.meetings from authenticated;
+revoke all on sequence public.meetings_id_seq from anon, authenticated;
+
+grant all on table public.google_connections to service_role;
+revoke all on table public.google_connections from anon, authenticated;
+
+revoke all on function public.google_connected_sales() from public, anon;
+grant all on function public.google_connected_sales() to authenticated;
+grant all on function public.google_connected_sales() to service_role;
 grant select on table public.call_recordings to authenticated;
 grant all on table public.call_recordings to service_role;
 grant all on sequence public.call_recordings_id_seq to service_role;
