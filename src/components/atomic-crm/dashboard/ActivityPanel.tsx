@@ -1,16 +1,29 @@
 import { useState } from "react";
-import { useTranslate } from "ra-core";
+import { useStore, useTranslate } from "ra-core";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
 import { DashboardCard, DashboardCardHeader } from "./DashboardCard";
 import type { DashboardStats, DayStats } from "./dashboardStats";
-import { percent } from "./useDashboardStats";
+import {
+  ACTIVITY_RANGE_STORE_KEY,
+  DEFAULT_ACTIVITY_RANGE,
+  percent,
+} from "./useDashboardStats";
+import { DateRangeFilter } from "../misc/DateRangeFilter";
+import type { DateRange } from "../misc/dateRange";
 import { TodayOutcomes } from "./TodayOutcomes";
 import { asDate, barStyle, chartPeople, longDay } from "./activityChart";
 import { PersonDayColumn, PersonLegend } from "./ActivityByPerson";
 
 const PLOT_HEIGHT = 200;
+/** Most day labels under the chart before only every n-th day is labelled. */
+const MAX_DAY_LABELS = 16;
+/** The chart always shows a bounded period: no "all time". */
+const CHART_PRESETS = ["7", "15", "30", "custom"] as const;
+
+const shortDay = (day: string) =>
+  asDate(day).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 const TICKS = 4;
 
 /** Axis top split into TICKS even, round steps (1 / 2 / 2.5 / 5 × 10ⁿ). */
@@ -41,6 +54,10 @@ export const ActivityPanel = ({
 }) => {
   const translate = useTranslate();
   const [hovered, setHovered] = useState<string | null>(null);
+  const [range, setRange] = useStore<DateRange>(
+    ACTIVITY_RANGE_STORE_KEY,
+    DEFAULT_ACTIVITY_RANGE,
+  );
 
   if (!stats) {
     return (
@@ -78,6 +95,14 @@ export const ActivityPanel = ({
     { length: TICKS + 1 },
     (_, i) => (axisTop / TICKS) * (TICKS - i),
   );
+  // Long ranges: label every n-th day (always the last one) so labels fit
+  const labelEvery = Math.ceil(days.length / MAX_DAY_LABELS);
+  const rangeText =
+    range.preset === "custom" && days.length > 0
+      ? `${shortDay(days[0].day)} – ${shortDay(days[days.length - 1].day)}`
+      : translate(`crm.date_range.${range.preset}`, {
+          _: `Last ${range.preset} days`,
+        });
   const seriesLabel = {
     calls: translate("crm.dashboard.home.calls", { _: "Calls" }),
     connected: translate("crm.dashboard.home.connected", {
@@ -91,9 +116,7 @@ export const ActivityPanel = ({
         title={translate("crm.dashboard.home.activity", {
           _: "Call activity",
         })}
-        description={translate("crm.dashboard.home.activity_hint", {
-          _: "Last 14 days",
-        })}
+        description={rangeText}
         aside={
           <dl className="flex gap-6 text-right">
             <Total label={seriesLabel.calls} value={totals.calls} />
@@ -112,10 +135,18 @@ export const ActivityPanel = ({
         }
       />
 
+      <DateRangeFilter
+        className="-mt-3"
+        value={range}
+        onChange={setRange}
+        presets={CHART_PRESETS}
+        label={translate("crm.dashboard.home.period", { _: "Period" })}
+      />
+
       {totals.calls === 0 ? (
         <p className="py-14 text-center text-sm text-muted-foreground">
-          {translate("crm.dashboard.home.no_activity", {
-            _: "No calls in the last 14 days yet.",
+          {translate("crm.dashboard.home.no_activity_period", {
+            _: "No calls in this period.",
           })}
         </p>
       ) : (
@@ -165,7 +196,7 @@ export const ActivityPanel = ({
                       day={day}
                       people={people}
                       axisTop={axisTop}
-                      isToday={index === days.length - 1}
+                      isToday={day.day === stats.today}
                       isHovered={hovered === day.day}
                       onHover={setHovered}
                       alignRight={index > days.length / 2}
@@ -177,7 +208,7 @@ export const ActivityPanel = ({
                       key={day.day}
                       day={day}
                       axisTop={axisTop}
-                      isToday={index === days.length - 1}
+                      isToday={day.day === stats.today}
                       isHovered={hovered === day.day}
                       onHover={setHovered}
                       labels={seriesLabel}
@@ -196,23 +227,33 @@ export const ActivityPanel = ({
               <div className="mt-2 flex">
                 {days.map((day, index) => {
                   const date = asDate(day.day);
-                  const isToday = index === days.length - 1;
+                  const isToday = day.day === stats.today;
+                  const showLabel =
+                    (days.length - 1 - index) % labelEvery === 0;
                   return (
                     <div
                       key={day.day}
                       className={cn(
-                        "flex flex-1 flex-col items-center text-[10px] leading-tight",
+                        "flex min-w-0 flex-1 flex-col items-center text-[10px] leading-tight whitespace-nowrap",
                         isToday
                           ? "font-semibold text-foreground"
                           : "text-muted-foreground",
                       )}
                     >
-                      <span>
-                        {date.toLocaleDateString("en-IN", {
-                          weekday: "narrow",
-                        })}
-                      </span>
-                      <span className="tabular-nums">{date.getDate()}</span>
+                      {showLabel ? (
+                        <>
+                          <span>
+                            {labelEvery > 1
+                              ? date.toLocaleDateString("en-IN", {
+                                  month: "short",
+                                })
+                              : date.toLocaleDateString("en-IN", {
+                                  weekday: "narrow",
+                                })}
+                          </span>
+                          <span className="tabular-nums">{date.getDate()}</span>
+                        </>
+                      ) : null}
                     </div>
                   );
                 })}

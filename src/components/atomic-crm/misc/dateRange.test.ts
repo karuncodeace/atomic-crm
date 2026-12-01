@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { dateRangeFilter } from "./dateRange";
+import { dateRangeDays, dateRangeFilter } from "./dateRange";
 
 // 1 Dec 2026, 14:30 local time
 const NOW = new Date(2026, 11, 1, 14, 30);
@@ -45,5 +45,41 @@ describe("dateRangeFilter", () => {
     expect(
       dateRangeFilter("updated_at", { preset: "custom", to: "not-a-day" }),
     ).toEqual({});
+  });
+});
+
+describe("dateRangeDays", () => {
+  const TODAY = "2026-12-01";
+
+  it("ends the last 15 days today", () => {
+    expect(dateRangeDays({ preset: "15" }, TODAY)).toEqual({
+      from: "2026-11-17",
+      to: "2026-12-01",
+    });
+  });
+
+  it("keeps a custom range, but never past today", () => {
+    expect(
+      dateRangeDays(
+        { preset: "custom", from: "2026-11-10", to: "2026-12-20" },
+        TODAY,
+      ),
+    ).toEqual({ from: "2026-11-10", to: "2026-12-01" });
+  });
+
+  it("shortens a custom range longer than 92 days", () => {
+    expect(
+      dateRangeDays(
+        { preset: "custom", from: "2026-01-01", to: "2026-12-01" },
+        TODAY,
+      ),
+    ).toEqual({ from: "2026-09-01", to: "2026-12-01" });
+  });
+
+  it("falls back to the last 14 days while a custom range has no start", () => {
+    expect(dateRangeDays({ preset: "custom" }, TODAY)).toEqual({
+      from: "2026-11-18",
+      to: "2026-12-01",
+    });
   });
 });

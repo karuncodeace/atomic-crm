@@ -5,7 +5,7 @@
 -- gets their own numbers only. "Connected" = any outcome except no_answer.
 -- The daily target is the call engine quota (BDE 25, manager 10 by default).
 -- `days` = the last 14 days of calls (oldest first) for the activity chart.
-CREATE OR REPLACE FUNCTION "public"."dashboard_stats"() RETURNS "jsonb"
+CREATE OR REPLACE FUNCTION "public"."dashboard_stats"("p_from" "date" DEFAULT NULL::"date", "p_to" "date" DEFAULT NULL::"date") RETURNS "jsonb"
     LANGUAGE "plpgsql" STABLE SECURITY DEFINER
     SET "search_path" TO ''
     AS $$
@@ -20,10 +20,20 @@ declare
     v_today date := (timezone(v_tz, now()))::date;
     v_month date := date_trunc('month', v_today)::date;
     v_from date := (date_trunc('month', v_today) - interval '5 months')::date;
+    -- Call activity chart range: p_from..p_to (default the last 14 days),
+    -- never past today and at most 92 days long
+    v_days_to date := least(coalesce(p_to, v_today), v_today);
+    v_days_from date := coalesce(p_from, least(coalesce(p_to, v_today), v_today) - 13);
     v_result jsonb;
 begin
     if v_role is null then
         raise exception 'Not authorized' using errcode = '42501';
+    end if;
+    if v_days_from > v_days_to then
+        v_days_from := v_days_to;
+    end if;
+    if v_days_to - v_days_from > 91 then
+        v_days_from := v_days_to - 91;
     end if;
     v_team := v_role in ('admin', 'manager');
 
@@ -39,7 +49,7 @@ begin
         select l.sales_id, l.outcome, (timezone(v_tz, l.created_at))::date as day
         from public.call_logs l
         where l.sales_id in (select id from people)
-          and l.created_at >= (v_from::timestamp at time zone v_tz)
+          and l.created_at >= (least(v_from, v_days_from)::timestamp at time zone v_tz)
     ),
     per_person as (
         select p.id, p.first_name, p.last_name, p.role, p.avatar, p.target,
@@ -71,7 +81,7 @@ begin
             count(l.*) as calls,
             count(l.*) filter (where l.outcome <> 'no_answer') as connected,
             count(l.*) filter (where l.outcome = 'interested') as interested
-        from generate_series(v_today - 13, v_today, interval '1 day') as d
+        from generate_series(v_days_from, v_days_to, interval '1 day') as d
             left join logs l on l.day = d::date
         group by d
     ),
@@ -81,7 +91,7 @@ begin
             count(*) filter (where l.outcome <> 'no_answer') as connected,
             count(*) filter (where l.outcome = 'interested') as interested
         from logs l
-        where l.day >= v_today - 13
+        where l.day between v_days_from and v_days_to
         group by l.day, l.sales_id
     ),
     scoped_deals as (

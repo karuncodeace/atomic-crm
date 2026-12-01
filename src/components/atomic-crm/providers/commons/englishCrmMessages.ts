@@ -635,6 +635,8 @@ export const englishCrmMessages = {
         pipeline_hint: "Where every open lead stands right now",
         contacted: "contacted",
         stage_other: "Other",
+        period: "Period",
+        no_activity_period: "No calls in this period.",
         per_person_hint: "Faded bar = calls, solid part = connected",
         roles: {
           bde: "BDE",

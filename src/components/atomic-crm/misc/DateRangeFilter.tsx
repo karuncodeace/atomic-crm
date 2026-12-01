@@ -34,11 +34,14 @@ export const DateRangeFilter = ({
   onChange,
   label,
   className,
+  presets = DATE_RANGE_PRESETS,
 }: {
   value: DateRange;
   onChange: (range: DateRange) => void;
   label: string;
   className?: string;
+  /** The choices offered, e.g. without "all" for a chart. */
+  presets?: readonly DateRangePreset[];
 }) => {
   const translate = useTranslate();
   const presetLabel = (preset: DateRangePreset) =>
@@ -69,7 +72,7 @@ export const DateRangeFilter = ({
           <SelectValue>{presetLabel(value.preset)}</SelectValue>
         </SelectTrigger>
         <SelectContent>
-          {DATE_RANGE_PRESETS.map((preset) => (
+          {presets.map((preset) => (
             <SelectItem key={preset} value={preset}>
               {presetLabel(preset)}
             </SelectItem>

@@ -344,8 +344,19 @@ const getDataProviderWithCustomMethods = () => {
       }
       return data;
     },
-    async getDashboardStats(): Promise<DashboardStats> {
-      const { data, error } = await getSupabaseClient().rpc("dashboard_stats");
+    async getDashboardStats(days?: {
+      from: string;
+      to: string;
+    }): Promise<DashboardStats> {
+      let { data, error } = await getSupabaseClient().rpc(
+        "dashboard_stats",
+        days ? { p_from: days.from, p_to: days.to } : {},
+      );
+      // PGRST202: no dashboard_stats(p_from, p_to) yet (date range
+      // migration not applied): fall back to the default 14 days
+      if (error?.code === "PGRST202" && days) {
+        ({ data, error } = await getSupabaseClient().rpc("dashboard_stats"));
+      }
       if (error) {
         console.error("dashboard_stats.error", error);
         throw new Error(error.message);

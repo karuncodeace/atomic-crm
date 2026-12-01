@@ -643,6 +643,8 @@ export const frenchCrmMessages = {
         pipeline_hint: "Où en est chaque prospect ouvert",
         contacted: "contactés",
         stage_other: "Autre",
+        period: "Période",
+        no_activity_period: "Aucun appel sur cette période.",
         per_person_hint: "Barre claire = appels, partie pleine = joints",
         roles: {
           bde: "BDE",

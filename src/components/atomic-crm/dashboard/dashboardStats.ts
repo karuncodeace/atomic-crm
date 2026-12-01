@@ -118,6 +118,19 @@ const lastDays = (today: string): string[] => {
   );
 };
 
+/** Every day from `from` to `to`, both included (YYYY-MM-DD). */
+const daysBetween = (from: string, to: string): string[] => {
+  const result: string[] = [];
+  const [year, month, day] = from.split("-").map(Number);
+  for (let offset = 0; ; offset++) {
+    const current = new Date(Date.UTC(year, month - 1, day + offset))
+      .toISOString()
+      .slice(0, 10);
+    if (current > to) return result;
+    result.push(current);
+  }
+};
+
 const getAll = async <T extends { id: Identifier }>(
   dataProvider: DataProvider,
   resource: string,
@@ -135,6 +148,8 @@ export const computeDashboardStatsInMemory = async (
   dataProvider: DataProvider,
   identity: { id: Identifier; role?: SalesRole } | undefined,
   now = new Date(),
+  /** Call activity days (default: the last 14 days). */
+  activityDays?: { from: string; to: string },
 ): Promise<DashboardStats> => {
   const [sales, logs, assignments, deals, contacts, tasks, brochures] =
     await Promise.all([
@@ -163,7 +178,11 @@ export const computeDashboardStatsInMemory = async (
   const scopedLogs = logs
     .filter((log) => peopleIds.has(log.sales_id))
     .map((log) => ({ ...log, day: dayOf(log.created_at) }))
-    .filter((log) => monthKey(log.day) >= months[0]);
+    .filter(
+      (log) =>
+        monthKey(log.day) >= months[0] ||
+        (activityDays !== undefined && log.day >= activityDays.from),
+    );
   const isConnected = (log: CallLog) => log.outcome !== "no_answer";
   const openDeals = deals.filter((deal) => !deal.archived_at);
   const scopedDeals = openDeals.filter(
@@ -232,7 +251,10 @@ export const computeDashboardStatsInMemory = async (
           .length,
       };
     }),
-    days: lastDays(today).map((day) => {
+    days: (activityDays
+      ? daysBetween(activityDays.from, activityDays.to)
+      : lastDays(today)
+    ).map((day) => {
       const onDay = scopedLogs.filter((log) => log.day === day);
       return {
         day,

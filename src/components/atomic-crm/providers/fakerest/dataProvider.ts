@@ -268,10 +268,12 @@ export const createDataProvider = ({
       return importLeadsInMemory(dataProvider, fileName, rows, identity?.id);
     },
     assignDailyCalls: async () => assignDailyCallsInMemory(dataProvider),
-    getDashboardStats: async () =>
+    getDashboardStats: async (days?: { from: string; to: string }) =>
       computeDashboardStatsInMemory(
         dataProvider,
         (await getIdentity()) as { id: Identifier; role?: SalesRole },
+        new Date(),
+        days,
       ),
     recordFollowupOutcome: async (params: {
       contactId: Identifier;

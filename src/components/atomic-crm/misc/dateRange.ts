@@ -64,3 +64,38 @@ export const dateRangeFilter = (
   from.setDate(from.getDate() - (days - 1));
   return { [`${field}@gte`]: from.toISOString() };
 };
+
+/** Longest range a day-by-day chart draws (matches dashboard_stats). */
+export const MAX_RANGE_DAYS = 92;
+
+const shiftDay = (day: string, offset: number): string => {
+  const date = startOfDay(day);
+  date.setDate(date.getDate() + offset);
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+};
+
+/**
+ * The days a range covers, as YYYY-MM-DD bounds both included, for a
+ * day-by-day chart: never past `today`, at most MAX_RANGE_DAYS long. "All
+ * time" and an incomplete custom range fall back to the last 14 days.
+ */
+export const dateRangeDays = (
+  range: DateRange | undefined,
+  today: string,
+): { from: string; to: string } => {
+  const lastDays = (count: number) => ({
+    from: shiftDay(today, -(count - 1)),
+    to: today,
+  });
+  if (!range || range.preset === "all") return lastDays(14);
+  if (range.preset !== "custom") return lastDays(Number(range.preset));
+
+  const to =
+    range.to && isoDay.test(range.to) && range.to < today ? range.to : today;
+  const earliest = shiftDay(to, -(MAX_RANGE_DAYS - 1));
+  if (!range.from || !isoDay.test(range.from) || range.from > to) {
+    return { from: shiftDay(to, -13), to };
+  }
+  return { from: range.from < earliest ? earliest : range.from, to };
+};
