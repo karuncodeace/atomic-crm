@@ -58,6 +58,7 @@ import { StartPage } from "../login/StartPage.tsx";
 import { useIsMobile } from "@/hooks/use-mobile.ts";
 import { MyCallsPage } from "../calls/MyCallsPage.tsx";
 import { FollowUpsPage } from "../calls/FollowUpsPage.tsx";
+import { InterestedPage } from "../deals/InterestedPage.tsx";
 import { ContactListMobile } from "../contacts/ContactList.tsx";
 import { ContactShow } from "../contacts/ContactShow.tsx";
 import { CompanyShow } from "../companies/CompanyShow.tsx";
@@ -266,6 +267,7 @@ const DesktopAdmin = (
         <Route path={ChangelogPage.path} element={<ChangelogPage />} />
         <Route path={AxiCorePage.path} element={<AxiCorePage />} />
         <Route path={FollowUpsPage.path} element={<FollowUpsPage />} />
+        <Route path={InterestedPage.path} element={<InterestedPage />} />
       </CustomRoutes>
       <Resource name="deals" {...deals} />
       <Resource name="brochures" {...brochures} />
@@ -347,6 +349,7 @@ const MobileAdmin = (
           <Route path={ChangelogPage.path} element={<ChangelogPage />} />
           <Route path={AxiCorePage.path} element={<AxiCorePage />} />
           <Route path={FollowUpsPage.path} element={<FollowUpsPage />} />
+          <Route path={InterestedPage.path} element={<InterestedPage />} />
         </CustomRoutes>
         <Resource
           name="contacts"

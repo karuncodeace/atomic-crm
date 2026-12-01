@@ -526,6 +526,9 @@ export const englishCrmMessages = {
       from: "From",
       to: "To",
     },
+    interested: {
+      title: "Interested",
+    },
     followups: {
       title: "Follow-ups",
       subtitle:

@@ -11,6 +11,7 @@ import {
   PhoneCall,
   PhoneForwarded,
   Settings,
+  Sparkles,
   User,
   Users,
   UsersRound,
@@ -146,6 +147,13 @@ const NavigationGrid = () => {
           badge={<PendingBrochuresBadge />}
         />
       ) : null}
+      <NavTile
+        to="/interested"
+        icon={Sparkles}
+        label={translate("crm.interested.title", { _: "Interested" })}
+        isActive={!!matchPath("/interested/*", location.pathname)}
+        badge={<InterestedCountBadge />}
+      />
     </nav>
   );
 };
@@ -206,6 +214,21 @@ const PendingBrochuresBadge = () => {
   if (!total) return null;
   return (
     <span className="absolute top-1.5 right-1.5 min-w-5 rounded-full bg-brand px-1.5 text-[10px] leading-5 font-semibold text-brand-foreground group-data-[collapsible=icon]:top-0 group-data-[collapsible=icon]:right-0 group-data-[collapsible=icon]:min-w-4 group-data-[collapsible=icon]:px-1 group-data-[collapsible=icon]:leading-4">
+      {total > 99 ? "99+" : total}
+    </span>
+  );
+};
+
+/** Open leads at the Interested stage; same filter as the Interested page. */
+const InterestedCountBadge = () => {
+  const { total } = useGetList("deals", {
+    pagination: { page: 1, perPage: 1 },
+    sort: { field: "updated_at", order: "DESC" },
+    filter: { "archived_at@is": null, stage: "interested" },
+  });
+  if (!total) return null;
+  return (
+    <span className="absolute top-1.5 right-1.5 min-w-5 rounded-full bg-secondary px-1.5 text-[10px] leading-5 font-semibold text-foreground group-data-[collapsible=icon]:top-0 group-data-[collapsible=icon]:right-0 group-data-[collapsible=icon]:min-w-4 group-data-[collapsible=icon]:px-1 group-data-[collapsible=icon]:leading-4">
       {total > 99 ? "99+" : total}
     </span>
   );

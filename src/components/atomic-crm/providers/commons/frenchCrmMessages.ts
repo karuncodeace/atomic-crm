@@ -534,6 +534,9 @@ export const frenchCrmMessages = {
       from: "Du",
       to: "Au",
     },
+    interested: {
+      title: "Intéressés",
+    },
     followups: {
       title: "Relances",
       subtitle:
