@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from "react";
+import { useState } from "react";
 import { useTranslate } from "ra-core";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
@@ -7,6 +7,8 @@ import { DashboardCard, DashboardCardHeader } from "./DashboardCard";
 import type { DashboardStats, DayStats } from "./dashboardStats";
 import { percent } from "./useDashboardStats";
 import { TodayOutcomes } from "./TodayOutcomes";
+import { asDate, barStyle, chartPeople, longDay } from "./activityChart";
+import { PersonDayColumn, PersonLegend } from "./ActivityByPerson";
 
 const PLOT_HEIGHT = 200;
 const TICKS = 4;
@@ -20,30 +22,17 @@ const niceMax = (value: number): number => {
   return step * TICKS;
 };
 
-const asDate = (day: string) => new Date(`${day}T00:00:00`);
-const longDay = (day: string) =>
-  asDate(day).toLocaleDateString("en-IN", {
-    weekday: "long",
-    day: "numeric",
-    month: "short",
-  });
-
-/** Bar colours: a cylinder-like gradient (lit left edge, shaded right edge). */
-const barStyle = (color: string, heightPct: number): CSSProperties => ({
-  height: `${heightPct}%`,
-  background: `linear-gradient(90deg, color-mix(in oklab, ${color} 70%, white) 0%, ${color} 45%, color-mix(in oklab, ${color} 78%, black) 100%)`,
-  boxShadow: `0 6px 12px -6px color-mix(in oklab, ${color} 70%, transparent), inset 0 1px 0 rgb(255 255 255 / 0.45)`,
-});
-
 const SERIES = [
   { key: "calls", color: "var(--stage-callback)" },
   { key: "connected", color: "var(--stage-interested)" },
 ] as const;
 
 /**
- * Calls per day over the last 14 days: side-by-side bars for calls made and
- * calls that connected, a value axis with round ticks, and a hover card with
- * the day's numbers. 14-day totals sit in the header; today's outcomes below.
+ * Calls per day over the last 14 days, with a value axis with round ticks
+ * and a hover card with the day's numbers. With two or more callers (admin /
+ * manager view) each day has a bar per person (calls, with the connected
+ * part solid inside); a single caller gets side-by-side calls and connected
+ * bars. 14-day totals sit in the header; today's outcomes below.
  */
 export const ActivityPanel = ({
   stats,
@@ -71,7 +60,20 @@ export const ActivityPanel = ({
     }),
     { calls: 0, connected: 0, interested: 0 },
   );
-  const axisTop = niceMax(Math.max(...days.map((day) => day.calls), 1));
+  const people = chartPeople(stats.team ?? []);
+  // Per-person bars need `days[].people`, which an older dashboard_stats
+  // (migration not applied yet) does not return: keep the team chart then.
+  const isPerPerson =
+    people.length >= 2 && days.some((day) => day.people !== undefined);
+  const highestBar = Math.max(
+    ...days.map((day) =>
+      isPerPerson
+        ? Math.max(0, ...(day.people ?? []).map((person) => person.calls))
+        : day.calls,
+    ),
+    1,
+  );
+  const axisTop = niceMax(highestBar);
   const ticks = Array.from(
     { length: TICKS + 1 },
     (_, i) => (axisTop / TICKS) * (TICKS - i),
@@ -156,23 +158,38 @@ export const ActivityPanel = ({
               </div>
 
               <div className="relative flex" style={{ height: PLOT_HEIGHT }}>
-                {days.map((day, index) => (
-                  <DayColumn
-                    key={day.day}
-                    day={day}
-                    axisTop={axisTop}
-                    isToday={index === days.length - 1}
-                    isHovered={hovered === day.day}
-                    onHover={setHovered}
-                    labels={seriesLabel}
-                    interestedLabel={translate(
-                      "crm.dashboard.home.interested",
-                      { _: "Interested" },
-                    )}
-                    alignRight={index > days.length / 2}
-                    index={index}
-                  />
-                ))}
+                {days.map((day, index) =>
+                  isPerPerson ? (
+                    <PersonDayColumn
+                      key={day.day}
+                      day={day}
+                      people={people}
+                      axisTop={axisTop}
+                      isToday={index === days.length - 1}
+                      isHovered={hovered === day.day}
+                      onHover={setHovered}
+                      alignRight={index > days.length / 2}
+                      index={index}
+                      labels={seriesLabel}
+                    />
+                  ) : (
+                    <DayColumn
+                      key={day.day}
+                      day={day}
+                      axisTop={axisTop}
+                      isToday={index === days.length - 1}
+                      isHovered={hovered === day.day}
+                      onHover={setHovered}
+                      labels={seriesLabel}
+                      interestedLabel={translate(
+                        "crm.dashboard.home.interested",
+                        { _: "Interested" },
+                      )}
+                      alignRight={index > days.length / 2}
+                      index={index}
+                    />
+                  ),
+                )}
               </div>
 
               {/* day axis */}
@@ -203,17 +220,33 @@ export const ActivityPanel = ({
             </div>
           </div>
 
-          <div className="mt-4 flex items-center justify-center gap-5 text-xs text-muted-foreground">
-            {SERIES.map(({ key, color }) => (
-              <span key={key} className="flex items-center gap-1.5">
-                <span
-                  className="size-2.5 rounded-[3px]"
-                  style={{ background: color }}
-                />
-                {seriesLabel[key]}
-              </span>
-            ))}
-          </div>
+          {isPerPerson ? (
+            <PersonLegend
+              people={people}
+              days={days}
+              labels={seriesLabel}
+              roleLabel={(role) =>
+                translate(`crm.dashboard.home.roles.${role}`, {
+                  _: role === "bde" ? "BDE" : "Manager",
+                })
+              }
+              readingHint={translate("crm.dashboard.home.per_person_hint", {
+                _: "Faded bar = calls, solid part = connected",
+              })}
+            />
+          ) : (
+            <div className="mt-4 flex items-center justify-center gap-5 text-xs text-muted-foreground">
+              {SERIES.map(({ key, color }) => (
+                <span key={key} className="flex items-center gap-1.5">
+                  <span
+                    className="size-2.5 rounded-[3px]"
+                    style={{ background: color }}
+                  />
+                  {seriesLabel[key]}
+                </span>
+              ))}
+            </div>
+          )}
         </div>
       )}
 

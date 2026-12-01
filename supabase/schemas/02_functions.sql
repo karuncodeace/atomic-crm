@@ -75,6 +75,15 @@ begin
             left join logs l on l.day = d::date
         group by d
     ),
+    day_people as (
+        select l.day, l.sales_id,
+            count(*) as calls,
+            count(*) filter (where l.outcome <> 'no_answer') as connected,
+            count(*) filter (where l.outcome = 'interested') as interested
+        from logs l
+        where l.day >= v_today - 13
+        group by l.day, l.sales_id
+    ),
     scoped_deals as (
         select d.stage
         from public.deals d
@@ -100,8 +109,12 @@ begin
                 'month', month, 'calls', calls, 'connected', connected, 'interested', interested)
                 order by month), '[]'::jsonb) from months),
         'days', (select coalesce(jsonb_agg(jsonb_build_object(
-                'day', day, 'calls', calls, 'connected', connected, 'interested', interested)
-                order by day), '[]'::jsonb) from days),
+                'day', dd.day, 'calls', dd.calls, 'connected', dd.connected, 'interested', dd.interested,
+                'people', (select coalesce(jsonb_agg(jsonb_build_object(
+                        'id', dp.sales_id, 'calls', dp.calls, 'connected', dp.connected,
+                        'interested', dp.interested) order by dp.sales_id), '[]'::jsonb)
+                    from day_people dp where dp.day = dd.day))
+                order by dd.day), '[]'::jsonb) from days dd),
         'stages', (select coalesce(jsonb_object_agg(stage, n), '{}'::jsonb)
             from (select stage, count(*) as n from scoped_deals group by stage) s),
         'leads_total', (select count(*) from scoped_deals),

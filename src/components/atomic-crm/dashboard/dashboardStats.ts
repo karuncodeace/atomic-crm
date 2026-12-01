@@ -41,6 +41,15 @@ export interface MonthStats {
   interested: number;
 }
 
+/** One caller's calls on one day. */
+export interface PersonDayStats {
+  /** sales id, as in `team`. */
+  id: Identifier;
+  calls: number;
+  connected: number;
+  interested: number;
+}
+
 /** One day of calls (activity chart). */
 export interface DayStats {
   /** YYYY-MM-DD in the call-engine timezone. */
@@ -48,6 +57,8 @@ export interface DayStats {
   calls: number;
   connected: number;
   interested: number;
+  /** Each caller with at least one call that day. */
+  people?: PersonDayStats[];
 }
 
 /**
@@ -228,6 +239,18 @@ export const computeDashboardStatsInMemory = async (
         calls: onDay.length,
         connected: onDay.filter(isConnected).length,
         interested: onDay.filter((log) => log.outcome === "interested").length,
+        people: people
+          .map((person) => {
+            const own = onDay.filter((log) => log.sales_id === person.id);
+            return {
+              id: person.id,
+              calls: own.length,
+              connected: own.filter(isConnected).length,
+              interested: own.filter((log) => log.outcome === "interested")
+                .length,
+            };
+          })
+          .filter((person) => person.calls > 0),
       };
     }),
     stages: scopedDeals.reduce<Record<string, number>>((acc, deal) => {
