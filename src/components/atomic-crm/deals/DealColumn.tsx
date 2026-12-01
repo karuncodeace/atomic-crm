@@ -19,9 +19,9 @@ export const DealColumn = ({
   );
   const { dealStages } = useConfigurationContext();
   return (
-    <div className="flex-1 pb-8">
+    <div className="w-64 shrink-0 pb-8">
       <div className="flex flex-col items-center">
-        <h3 className="text-base font-medium">
+        <h3 className="text-base font-medium text-center">
           {findDealLabel(dealStages, stage)}
         </h3>
         <p className="text-sm text-muted-foreground">

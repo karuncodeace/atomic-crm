@@ -77,12 +77,37 @@ export const defaultCompanySectors = [
   { value: "other", label: "Other" },
 ];
 
+/**
+ * The lead pipeline, in board order. Contact statuses use the same values
+ * (see defaultNoteStatuses) and the database keeps the two in sync; the
+ * calling lists read them: New -> daily call list, Callback / Not Answered /
+ * Future Opportunity -> Follow-ups.
+ */
 export const defaultDealStages = [
   { value: "new", label: "New" },
+  { value: "not_answered", label: "Not Answered" },
   { value: "callback", label: "Callback" },
+  { value: "connected", label: "Connected" },
   { value: "interested", label: "Interested" },
   { value: "not_interested", label: "Not Interested" },
-  { value: "not_answered", label: "Not Answered" },
+  {
+    value: "discovery_meeting_scheduled",
+    label: "Discovery Meeting Scheduled",
+  },
+  { value: "discovery_completed", label: "Discovery Completed" },
+  { value: "demo_preparation", label: "Demo Preparation" },
+  { value: "demo_scheduled", label: "Demo Scheduled" },
+  { value: "demo_completed", label: "Demo Completed" },
+  { value: "proposal_preparation", label: "Proposal Preparation" },
+  { value: "proposal_shared", label: "Proposal Shared" },
+  { value: "negotiation", label: "Negotiation" },
+  {
+    value: "awaiting_client_confirmation",
+    label: "Awaiting Client Confirmation",
+  },
+  { value: "won", label: "Won" },
+  { value: "lost", label: "Lost" },
+  { value: "future_opportunity", label: "Future Opportunity" },
 ];
 
 export const defaultDealPipelineStatuses: string[] = [];
@@ -101,13 +126,32 @@ export const defaultCompanyPriorities = [
   { value: "low", label: "Low" },
 ];
 
-export const defaultNoteStatuses = [
-  { value: "new", label: "New", color: "#7dbde8" },
-  { value: "callback", label: "Callback", color: "#e8cb7d" },
-  { value: "interested", label: "Interested", color: "#a4e87d" },
-  { value: "not_interested", label: "Not Interested", color: "#e88b7d" },
-  { value: "not_answered", label: "Not Answered", color: "#b0b0b0" },
-];
+/** Contact statuses: the lead stages, each with its colour. */
+const STAGE_COLORS: Record<string, string> = {
+  new: "#7dbde8",
+  not_answered: "#b0b0b0",
+  callback: "#e8cb7d",
+  connected: "#7dd3e8",
+  interested: "#a4e87d",
+  not_interested: "#e88b7d",
+  discovery_meeting_scheduled: "#b39ddb",
+  discovery_completed: "#9575cd",
+  demo_preparation: "#f8bbd0",
+  demo_scheduled: "#f48fb1",
+  demo_completed: "#ec6f9d",
+  proposal_preparation: "#ffcc80",
+  proposal_shared: "#ffb74d",
+  negotiation: "#ff8a65",
+  awaiting_client_confirmation: "#ffd54f",
+  won: "#4caf50",
+  lost: "#e57373",
+  future_opportunity: "#90a4ae",
+};
+
+export const defaultNoteStatuses = defaultDealStages.map((stage) => ({
+  ...stage,
+  color: STAGE_COLORS[stage.value],
+}));
 
 export const defaultTaskTypes = [
   { value: "none", label: "None" },

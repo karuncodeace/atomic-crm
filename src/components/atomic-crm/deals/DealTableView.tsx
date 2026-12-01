@@ -232,6 +232,11 @@ const DealContactsField = () => {
   );
 };
 
+const DISCOVERY_DEMO_BADGE =
+  "border-violet-300 text-violet-700 dark:border-violet-700 dark:text-violet-300";
+const PROPOSAL_BADGE =
+  "border-orange-300 text-orange-700 dark:border-orange-700 dark:text-orange-300";
+
 const STAGE_BADGE_CLASSES: Record<string, string | undefined> = {
   new: "border-sky-300 text-sky-700 dark:border-sky-700 dark:text-sky-300",
   callback:
@@ -242,6 +247,23 @@ const STAGE_BADGE_CLASSES: Record<string, string | undefined> = {
     "border-red-300 text-red-700 dark:border-red-700 dark:text-red-300",
   not_answered:
     "border-zinc-300 text-zinc-600 dark:border-zinc-600 dark:text-zinc-300",
+  connected:
+    "border-cyan-300 text-cyan-700 dark:border-cyan-700 dark:text-cyan-300",
+  // Discovery & demo: violet
+  discovery_meeting_scheduled: DISCOVERY_DEMO_BADGE,
+  discovery_completed: DISCOVERY_DEMO_BADGE,
+  demo_preparation: DISCOVERY_DEMO_BADGE,
+  demo_scheduled: DISCOVERY_DEMO_BADGE,
+  demo_completed: DISCOVERY_DEMO_BADGE,
+  // Proposal & negotiation: orange
+  proposal_preparation: PROPOSAL_BADGE,
+  proposal_shared: PROPOSAL_BADGE,
+  negotiation: PROPOSAL_BADGE,
+  awaiting_client_confirmation: PROPOSAL_BADGE,
+  won: "border-emerald-400 bg-emerald-50 text-emerald-700 dark:border-emerald-600 dark:bg-emerald-950 dark:text-emerald-300",
+  lost: "border-rose-300 text-rose-700 dark:border-rose-700 dark:text-rose-300",
+  future_opportunity:
+    "border-slate-300 text-slate-600 dark:border-slate-600 dark:text-slate-300",
 };
 
 /**

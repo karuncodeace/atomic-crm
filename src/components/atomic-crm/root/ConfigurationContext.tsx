@@ -27,8 +27,6 @@ export const LEGACY_DEAL_STAGE_VALUES = [
   "demo",
   "proposal",
   "follow-up",
-  "won",
-  "lost",
 ];
 
 const isLegacyDealStageList = (stages?: DealStage[]): boolean =>

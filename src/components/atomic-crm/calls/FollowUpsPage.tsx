@@ -23,13 +23,23 @@ import { CallOutcomeDialog, type OutcomeDeal } from "./CallOutcomeDialog";
 import { todayInCallTimezone } from "./callEngine";
 import { EmptyState, PageHeader } from "../misc/PageHeader";
 
-type FollowUpTab = "callback" | "not_answered";
+type FollowUpTab = "callback" | "not_answered" | "future_opportunity";
 
-const FOLLOW_UP_TABS: FollowUpTab[] = ["callback", "not_answered"];
+const FOLLOW_UP_TABS: FollowUpTab[] = [
+  "callback",
+  "not_answered",
+  "future_opportunity",
+];
+
+const TAB_FALLBACK_LABELS: Record<FollowUpTab, string> = {
+  callback: "Callback",
+  not_answered: "Not connected",
+  future_opportunity: "Future opportunity",
+};
 const PAGE_SIZE = 200;
 
 /**
- * Callback and Not answered leads. They are not part of the daily call
+ * Callback, Not answered and Future opportunity leads. They are not part of the daily call
  * queue (which holds New leads only): they are worked from here, and a call
  * logged here records the outcome exactly like a queue call.
  */
@@ -40,9 +50,12 @@ export const FollowUpsPage = () => {
   const [tab, setTab] = useState<FollowUpTab>("callback");
   const role = (identity as { role?: SalesRole } | undefined)?.role;
 
-  const callbacks = useFollowUps("callback");
-  const notAnswered = useFollowUps("not_answered");
-  const current = tab === "callback" ? callbacks : notAnswered;
+  const lists: Record<FollowUpTab, ReturnType<typeof useFollowUps>> = {
+    callback: useFollowUps("callback"),
+    not_answered: useFollowUps("not_answered"),
+    future_opportunity: useFollowUps("future_opportunity"),
+  };
+  const current = lists[tab];
 
   if (!identity) return null;
 
@@ -61,10 +74,10 @@ export const FollowUpsPage = () => {
           {FOLLOW_UP_TABS.map((value) => (
             <TabsTrigger key={value} value={value}>
               {translate(`crm.followups.tabs.${value}`, {
-                _: value === "callback" ? "Callback" : "Not connected",
+                _: TAB_FALLBACK_LABELS[value],
               })}
               <Badge variant="secondary" className="ml-2 rounded-full px-2">
-                {(value === "callback" ? callbacks : notAnswered).total}
+                {lists[value].total}
               </Badge>
             </TabsTrigger>
           ))}

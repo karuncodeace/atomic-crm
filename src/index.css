@@ -58,6 +58,9 @@
   --color-stage-not-answered: var(--stage-not-answered);
   --color-stage-interested: var(--stage-interested);
   --color-stage-not-interested: var(--stage-not-interested);
+  --color-stage-demo: var(--stage-demo);
+  --color-stage-proposal: var(--stage-proposal);
+  --color-stage-closed: var(--stage-closed);
   --shadow-card: var(--elevation-card);
   --shadow-raised: var(--elevation-raised);
   --shadow-float: var(--elevation-float);
@@ -114,6 +117,9 @@
   --stage-not-answered: #e8924a;
   --stage-interested: #2e9b74;
   --stage-not-interested: #dc6a5d;
+  --stage-demo: #8b6fd6;
+  --stage-proposal: #e07a3f;
+  --stage-closed: #8a94a6;
   /* Elevation: hairline contact shadow + soft ambient shadow. */
   --elevation-card:
     0 1px 2px rgb(31 27 20 / 0.04), 0 4px 18px -8px rgb(31 27 20 / 0.1);
@@ -181,6 +187,9 @@
   --stage-not-answered: #f0a261;
   --stage-interested: #4fbf92;
   --stage-not-interested: #ec7e72;
+  --stage-demo: #a48ef0;
+  --stage-proposal: #f0965c;
+  --stage-closed: #9aa4b6;
   --elevation-card:
     0 1px 2px rgb(0 0 0 / 0.3), 0 6px 20px -10px rgb(0 0 0 / 0.5);
   --elevation-raised:

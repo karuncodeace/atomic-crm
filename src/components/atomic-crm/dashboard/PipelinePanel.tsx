@@ -5,40 +5,75 @@ import { ArrowUpRight } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
-import { findDealLabel } from "../deals/dealUtils";
-import { useConfigurationContext } from "../root/ConfigurationContext";
 import { DashboardCard, DashboardCardHeader } from "./DashboardCard";
 import { DonutChart, type DonutSegment } from "./DonutChart";
 import type { DashboardStats } from "./dashboardStats";
 import { leadsLink } from "./dashboardLinks";
 import { percent } from "./useDashboardStats";
 
-/** The lead journey, in order, each with its stage colour token. */
-const PIPELINE_STAGES: { stage: string; fallback: string; color: string }[] = [
-  { stage: "new", fallback: "New", color: "var(--stage-new)" },
-  { stage: "callback", fallback: "Callback", color: "var(--stage-callback)" },
+interface PipelinePhase {
+  key: string;
+  fallback: string;
+  color: string;
+  stages: string[];
+}
+
+/** The 18 lead stages grouped into the phases of the lead journey. */
+const PIPELINE_PHASES: PipelinePhase[] = [
   {
-    stage: "not_answered",
-    fallback: "Not connected",
-    color: "var(--stage-not-answered)",
+    key: "calling",
+    fallback: "Calling",
+    color: "var(--stage-new)",
+    stages: ["new", "not_answered", "callback", "connected"],
   },
   {
-    stage: "interested",
+    key: "interested",
     fallback: "Interested",
     color: "var(--stage-interested)",
+    stages: ["interested"],
   },
   {
-    stage: "not_interested",
-    fallback: "Not interested",
-    color: "var(--stage-not-interested)",
+    key: "discovery_demo",
+    fallback: "Discovery & demo",
+    color: "var(--stage-demo)",
+    stages: [
+      "discovery_meeting_scheduled",
+      "discovery_completed",
+      "demo_preparation",
+      "demo_scheduled",
+      "demo_completed",
+    ],
+  },
+  {
+    key: "proposal",
+    fallback: "Proposal & negotiation",
+    color: "var(--stage-proposal)",
+    stages: [
+      "proposal_preparation",
+      "proposal_shared",
+      "negotiation",
+      "awaiting_client_confirmation",
+    ],
+  },
+  {
+    key: "closed",
+    fallback: "Closed",
+    color: "var(--stage-closed)",
+    stages: ["won", "lost", "not_interested", "future_opportunity"],
   },
 ];
 
+/** Interested or further along the journey (Won included). */
+const POSITIVE_PHASES = new Set(["interested", "discovery_demo", "proposal"]);
+
+const countStages = (stats: DashboardStats, stages: string[]) =>
+  stages.reduce((sum, stage) => sum + (stats.stages[stage] ?? 0), 0);
+
 /**
- * Where every open lead stands: a donut split by stage (New → Callback →
- * Not connected → Interested → Not interested) and a legend with the count,
- * share and a link per stage. All open leads are shown, so the parts always
- * add up to the total.
+ * Where every open lead stands: a donut split by phase (Calling →
+ * Interested → Discovery & demo → Proposal & negotiation → Closed) and a
+ * legend with the count, share and a link per phase. All open leads are
+ * shown, so the parts always add up to the total.
  */
 export const PipelinePanel = ({
   stats,
@@ -46,7 +81,6 @@ export const PipelinePanel = ({
   stats: DashboardStats | undefined;
 }) => {
   const translate = useTranslate();
-  const { dealStages } = useConfigurationContext();
   const [active, setActive] = useState<string | null>(null);
 
   if (!stats) {
@@ -54,8 +88,8 @@ export const PipelinePanel = ({
       <DashboardCard className="grid gap-6 md:grid-cols-[220px_minmax(0,1fr)]">
         <Skeleton className="mx-auto size-[200px] rounded-full" />
         <div className="flex flex-col gap-3">
-          {PIPELINE_STAGES.map(({ stage }) => (
-            <Skeleton key={stage} className="h-9" />
+          {PIPELINE_PHASES.map(({ key }) => (
+            <Skeleton key={key} className="h-9" />
           ))}
         </div>
       </DashboardCard>
@@ -63,17 +97,21 @@ export const PipelinePanel = ({
   }
 
   const total = stats.leads_total;
-  const known = new Set(PIPELINE_STAGES.map(({ stage }) => stage));
+  const known = new Set(PIPELINE_PHASES.flatMap(({ stages }) => stages));
   const other = Object.entries(stats.stages)
     .filter(([stage]) => !known.has(stage))
     .reduce((sum, [, count]) => sum + count, 0);
-  const segments: (DonutSegment & { linkable: boolean })[] = [
-    ...PIPELINE_STAGES.map(({ stage, fallback, color }) => ({
-      key: stage,
-      label: findDealLabel(dealStages, stage) ?? fallback,
-      value: stats.stages[stage] ?? 0,
+  const segments: (DonutSegment & {
+    linkable: boolean;
+    stages: string[];
+  })[] = [
+    ...PIPELINE_PHASES.map(({ key, fallback, color, stages }) => ({
+      key,
+      label: translate(`crm.dashboard.home.phases.${key}`, { _: fallback }),
+      value: countStages(stats, stages),
       color,
       linkable: true,
+      stages,
     })),
     ...(other > 0
       ? [
@@ -85,15 +123,22 @@ export const PipelinePanel = ({
             value: other,
             color: "var(--muted-foreground)",
             linkable: false,
+            stages: [],
           },
         ]
       : []),
   ];
   const contacted = total - (stats.stages.new ?? 0);
-  const interested = stats.stages.interested ?? 0;
-  const lost = stats.stages.not_interested ?? 0;
-  const followUp =
-    (stats.stages.callback ?? 0) + (stats.stages.not_answered ?? 0);
+  const positive = PIPELINE_PHASES.filter(({ key }) =>
+    POSITIVE_PHASES.has(key),
+  ).reduce((sum, { stages }) => sum + countStages(stats, stages), 0);
+  const ahead = positive + (stats.stages.won ?? 0);
+  const lost = countStages(stats, ["not_interested", "lost"]);
+  const followUp = countStages(stats, [
+    "callback",
+    "not_answered",
+    "future_opportunity",
+  ]);
 
   return (
     <DashboardCard className="flex flex-col gap-6">
@@ -119,7 +164,7 @@ export const PipelinePanel = ({
         />
 
         <ul className="flex flex-col gap-1">
-          {segments.map(({ key, label, value, color, linkable }) => {
+          {segments.map(({ key, label, value, color, linkable, stages }) => {
             const share = percent(value, total);
             const row = (
               <>
@@ -170,7 +215,7 @@ export const PipelinePanel = ({
               <li key={key}>
                 {linkable ? (
                   <Link
-                    to={leadsLink({ stage: [key] })}
+                    to={leadsLink({ stage: stages })}
                     className={className}
                     {...hover}
                   >
@@ -202,9 +247,9 @@ export const PipelinePanel = ({
             label={translate("crm.dashboard.home.win_rate", {
               _: "Win rate",
             })}
-            value={`${percent(interested, interested + lost)}%`}
+            value={`${percent(ahead, ahead + lost)}%`}
             hint={translate("crm.dashboard.home.win_rate_hint", {
-              _: "Interested out of decided leads",
+              _: "Interested or further, out of decided leads",
             })}
           />
           <Insight
@@ -213,7 +258,7 @@ export const PipelinePanel = ({
             })}
             value={followUp.toLocaleString()}
             hint={translate("crm.dashboard.home.in_follow_up_hint", {
-              _: "Callback + not connected",
+              _: "Callback, not connected, future",
             })}
           />
         </dl>

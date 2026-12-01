@@ -113,7 +113,8 @@ export const DealListContent = () => {
   return (
     <DragDropContext onDragEnd={onDragEnd}>
       {dialog}
-      <div className="flex gap-4">
+      {/* 18 stages: fixed-width columns, the board scrolls sideways */}
+      <div className="flex gap-4 overflow-x-auto pb-2">
         {stages.map((stage) => (
           <DealColumn
             stage={stage.value}
