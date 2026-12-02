@@ -1,5 +1,6 @@
 import {
   useGetIdentity,
+  useGetMany,
   useListContext,
   useStore,
   useTranslate,
@@ -18,6 +19,7 @@ import { DataImportButton } from "../dataImport/DataImportButton";
 import { DateRangeFilter } from "../misc/DateRangeFilter";
 import { ALL_TIME, dateRangeFilter, type DateRange } from "../misc/dateRange";
 import { TopToolbar } from "../layout/TopToolbar";
+import type { Deal } from "../types";
 import { DealArchivedList } from "./DealArchivedList";
 import { DealCreate } from "./DealCreate";
 import { DealEdit } from "./DealEdit";
@@ -85,14 +87,32 @@ const DealLayout = () => {
   const matchCreate = matchPath("/deals/create", location.pathname);
   const matchEdit = matchPath("/deals/:id", location.pathname);
 
-  const { data, isPending, filterValues, setFilters } = useListContext();
+  const { data, isPending, isPlaceholderData, filterValues, setFilters } =
+    useListContext<Deal>();
   const [viewMode] = useStore<DealViewMode>(DEAL_VIEW_STORE_KEY, "kanban");
   const [dateRange] = useStore<DateRange>(DATE_RANGE_STORE_KEY, ALL_TIME);
   const hasFilters =
     (filterValues && Object.keys(filterValues).length > 0) ||
     dateRange.preset !== "all";
+  // Load every lead's company in one request before showing the board: it
+  // fills the cache the cards' company names read, so they render at once
+  // instead of popping in card by card.
+  const companyIds = [
+    ...new Set(
+      (data ?? []).map((deal) => deal.company_id).filter((id) => id != null),
+    ),
+  ];
+  const { isPending: isCompaniesPending } = useGetMany("companies", {
+    ids: companyIds,
+  });
 
-  if (isPending) {
+  // isPlaceholderData: the filters just changed (e.g. "Show all leads") and
+  // the previous, filtered leads are still shown while the new ones load.
+  if (
+    isPending ||
+    isPlaceholderData ||
+    (companyIds.length > 0 && isCompaniesPending)
+  ) {
     return viewMode === "list" ? <DealTableSkeleton /> : <DealBoardSkeleton />;
   }
   if (!data?.length && !hasFilters)

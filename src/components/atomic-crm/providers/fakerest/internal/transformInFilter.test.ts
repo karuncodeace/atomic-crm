@@ -30,3 +30,11 @@ it("should return an array of quoted strings", () => {
   expect(transformInFilter('("a")')).toEqual(["a"]);
   expect(transformInFilter('("a","B, c")')).toEqual(["a", "B, c"]);
 });
+
+it("accepts snake_case values such as deal stages", () => {
+  expect(transformInFilter("(new,not_answered,callback)")).toEqual([
+    "new",
+    "not_answered",
+    "callback",
+  ]);
+});
