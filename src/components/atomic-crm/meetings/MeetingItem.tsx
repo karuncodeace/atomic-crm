@@ -87,7 +87,7 @@ export const MeetingItem = ({
             {MEETING_TYPE_LABEL[meeting.type]}
           </span>
           <StatusPill meeting={meeting} isLive={isLive} />
-          {isUpcoming && !isLive && (
+          {isUpcoming && !isLive && (showDate || isWithinHalfDay(meeting)) && (
             <span className="text-[11px] text-muted-foreground">
               {startsIn(meeting)}
             </span>
@@ -130,6 +130,12 @@ export const MeetingItem = ({
     </article>
   );
 };
+
+const HALF_DAY_MS = 12 * 60 * 60 * 1000;
+
+/** Under 12 h away, startsIn gives a countdown ("in 2 h"), not a date. */
+const isWithinHalfDay = (meeting: Meeting) =>
+  Date.parse(meeting.starts_at) - Date.now() < HALF_DAY_MS;
 
 const StatusPill = ({
   meeting,
