@@ -42,10 +42,11 @@ const SERIES = [
 
 /**
  * Calls per day over the last 14 days, with a value axis with round ticks
- * and a hover card with the day's numbers. With two or more callers (admin /
- * manager view) each day has a bar per person (calls, with the connected
- * part solid inside); a single caller gets side-by-side calls and connected
- * bars. 14-day totals sit in the header; today's outcomes below.
+ * and a hover card with the day's numbers. Every role sees the same chart:
+ * each day has a bar per caller (calls, with the connected part solid
+ * inside) and a legend with each caller's totals: the whole team for admins
+ * and managers, the BDE alone for a BDE. 14-day totals sit in the header;
+ * today's outcomes below.
  */
 export const ActivityPanel = ({
   stats,
@@ -81,7 +82,7 @@ export const ActivityPanel = ({
   // Per-person bars need `days[].people`, which an older dashboard_stats
   // (migration not applied yet) does not return: keep the team chart then.
   const isPerPerson =
-    people.length >= 2 && days.some((day) => day.people !== undefined);
+    people.length >= 1 && days.some((day) => day.people !== undefined);
   const highestBar = Math.max(
     ...days.map((day) =>
       isPerPerson

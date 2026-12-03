@@ -90,7 +90,8 @@ describe("ActivityPanel", () => {
     await expect.element(tooltip.getByText("Meera")).toBeVisible();
   });
 
-  it("keeps the calls and connected bars for a single caller", async () => {
+  it("draws a BDE's own activity like the team chart", async () => {
+    // Arrange: a BDE's dashboard holds only themselves
     const stats = buildStats(
       [member(1, "Ravi", "bde")],
       [
@@ -104,13 +105,18 @@ describe("ActivityPanel", () => {
       ],
     );
 
+    // Act
     const screen = await renderPanel(stats);
 
+    // Assert: same per-caller bar, legend and reading hint as the team view
     await expect
-      .element(screen.getByLabelText(/5 Calls, 2 Connected, 1 Interested/))
+      .element(screen.getByLabelText(/Ravi 5 Calls, 2 Connected/))
       .toBeInTheDocument();
     await expect
+      .element(screen.getByText("(BDE) · 5 Calls · 2 Connected"))
+      .toBeVisible();
+    await expect
       .element(screen.getByText("Faded bar = calls, solid part = connected"))
-      .not.toBeInTheDocument();
+      .toBeVisible();
   });
 });
