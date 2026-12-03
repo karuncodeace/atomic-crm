@@ -7,10 +7,8 @@ import { AsideSection } from "../misc/AsideSection";
 import { formatLocalizedDate } from "../misc/RelativeDate";
 import { engineFetch } from "./axicore";
 import { DocProgress, type Progress } from "./DocProgress";
-import { MakeBrochure } from "./MakeBrochure";
+import { DOCS_CHANGED_EVENT } from "./MakeBrochureAction";
 import { MakeProposal } from "./MakeProposal";
-import type { WebsitePackage } from "./packages";
-import { usePackagePicker } from "./PackagePicker";
 
 type Doc = {
   id: number;
@@ -48,8 +46,6 @@ type Lead = {
   research?: Research;
   researching?: boolean;
   can_propose?: boolean;
-  can_make_brochure?: boolean;
-  package?: WebsitePackage | null;
 };
 const KIND: Record<Doc["kind"], string> = {
   script: "SWOT",
@@ -65,10 +61,8 @@ const KIND: Record<Doc["kind"], string> = {
  */
 export const CompanyDocuments = ({
   companyId,
-  dealId,
 }: {
   companyId: number | string;
-  dealId?: number | string;
 }) => {
   const translate = useTranslate();
   const notify = useNotify();
@@ -78,9 +72,6 @@ export const CompanyDocuments = ({
   const [retrying, setRetrying] = useState<number | null>(null);
   const [lead, setLead] = useState<Lead | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
-  const { ask: askPackage, dialog: packageDialog } = usePackagePicker({
-    confirmLabel: "Make brochure",
-  });
 
   const load = useCallback(
     () =>
@@ -95,6 +86,11 @@ export const CompanyDocuments = ({
   );
   useEffect(() => {
     load();
+  }, [load]);
+  useEffect(() => {
+    const onChange = () => load();
+    window.addEventListener(DOCS_CHANGED_EVENT, onChange);
+    return () => window.removeEventListener(DOCS_CHANGED_EVENT, onChange);
   }, [load]);
 
   // newest one per kind; older versions are reachable in AxiCore 2.0
@@ -162,34 +158,6 @@ export const CompanyDocuments = ({
       setBusy(null);
     }
   };
-  // "Make brochure" (owner, 2026-12-03): a brochure for this lead whatever its call stage. The offer comes from the
-  // website package, so the package popup opens first when the lead has none.
-  const makeBrochure = async () => {
-    let pkg: WebsitePackage | null = null;
-    if (!lead?.package) {
-      pkg = await askPackage(null);
-      if (!pkg) return;
-    }
-    setBusy("brochure");
-    try {
-      await engineFetch(`/api/axicore/company/${companyId}/brochure`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ package: pkg, deal_id: dealId ?? null }),
-      });
-      notify("Brochure started: it shows here with its progress", {
-        type: "info",
-      });
-      for (const wait of [2500, 5000]) {
-        await new Promise((r) => setTimeout(r, wait));
-        await load();
-      }
-    } catch (e) {
-      notify(`Brochure: ${(e as Error).message}`, { type: "error" });
-    } finally {
-      setBusy(null);
-    }
-  };
   // "Approve SWOT": only an approved SWOT is used for the brochure and proposal
   const approve = async (d: Doc) => {
     setBusy(`approve-${d.id}`);
@@ -224,8 +192,7 @@ export const CompanyDocuments = ({
 
   return (
     <AsideSection title={title}>
-      {packageDialog}
-      {/* the make buttons first (owner, 2026-12-03: "make proposal button to top") */}
+      {/* Make proposal first (owner, 2026-12-03: "make proposal button to top"); Make brochure sits under Edit company */}
       <div className="mb-2 flex flex-col gap-2 empty:hidden">
         {lead?.can_propose ? (
           <MakeProposal
@@ -235,16 +202,6 @@ export const CompanyDocuments = ({
             )}
             starting={busy === "proposal"}
             onMake={makeProposal}
-          />
-        ) : null}
-        {lead?.can_make_brochure ? (
-          <MakeBrochure
-            hasBrochure={docs.some((d) => d.kind === "brochure")}
-            working={docs.some(
-              (d) => d.kind === "brochure" && d.status === "working",
-            )}
-            starting={busy === "brochure"}
-            onMake={makeBrochure}
           />
         ) : null}
       </div>
