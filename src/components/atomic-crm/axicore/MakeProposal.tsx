@@ -21,7 +21,6 @@ export const MakeProposal = ({
   return (
     <ActionTile
       icon={KIND_LOOK.proposal.icon}
-      tone={KIND_LOOK.proposal.tone}
       label={
         starting
           ? "Starting…"
@@ -29,8 +28,11 @@ export const MakeProposal = ({
             ? "Make a new proposal"
             : "Make proposal"
       }
-      caption="Prices, scope, timeline"
       starting={starting}
+      primary
+      text={
+        starting ? "Starting…" : hasProposal ? "New proposal" : "Make proposal"
+      }
       onClick={onMake}
     />
   );

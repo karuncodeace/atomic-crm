@@ -258,7 +258,7 @@ const ContactShowContent = () => {
 
   return (
     <div className="mt-2 mb-2 flex gap-8">
-      <div className="flex-1">
+      <div className="min-w-0 flex-1 md:sticky md:top-20 md:self-start md:max-h-[calc(100svh-6rem)] md:overflow-y-auto">
         <Card>
           <CardContent>
             <div className="flex">

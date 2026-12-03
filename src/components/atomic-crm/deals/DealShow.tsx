@@ -71,7 +71,7 @@ const DealShowContent = () => {
       </Link>
       {record.archived_at ? <ArchivedTitle /> : null}
       <div className="flex flex-col lg:flex-row gap-8">
-        <div className="flex-1 min-w-0 flex flex-col gap-4">
+        <div className="flex-1 min-w-0 flex flex-col gap-4 lg:sticky lg:top-20 lg:self-start lg:max-h-[calc(100svh-6rem)] lg:overflow-y-auto">
           <Card>
             <CardContent className="flex flex-col gap-6">
               <DealHeader record={record} />

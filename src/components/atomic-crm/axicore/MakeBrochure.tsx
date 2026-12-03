@@ -22,7 +22,6 @@ export const MakeBrochure = ({
   return (
     <ActionTile
       icon={KIND_LOOK.brochure.icon}
-      tone={KIND_LOOK.brochure.tone}
       label={
         starting
           ? "Starting…"
@@ -30,8 +29,10 @@ export const MakeBrochure = ({
             ? "Make a new brochure"
             : "Make brochure"
       }
-      caption="Pitch deck for the client"
       starting={starting}
+      text={
+        starting ? "Starting…" : hasBrochure ? "New brochure" : "Make brochure"
+      }
       onClick={onMake}
     />
   );

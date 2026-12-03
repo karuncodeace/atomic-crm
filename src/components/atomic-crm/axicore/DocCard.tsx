@@ -1,6 +1,5 @@
 import type { LucideIcon } from "lucide-react";
 import {
-  AlertTriangle,
   BookOpen,
   Check,
   Download,
@@ -8,9 +7,7 @@ import {
   FileText,
   RefreshCw,
   Target,
-  Telescope,
 } from "lucide-react";
-import type { ReactNode } from "react";
 import { Link } from "react-router";
 
 import { Button } from "@/components/ui/button";
@@ -18,22 +15,10 @@ import { cn } from "@/lib/utils";
 import { DocProgress } from "./DocProgress";
 import { KIND, type Doc, type Research } from "./docsTypes";
 
-export const KIND_LOOK: Record<
-  Doc["kind"],
-  { icon: LucideIcon; tone: string }
-> = {
-  script: {
-    icon: Target,
-    tone: "bg-violet-500/12 text-violet-600 ring-violet-500/20 dark:text-violet-400",
-  },
-  brochure: {
-    icon: BookOpen,
-    tone: "bg-amber-500/12 text-amber-600 ring-amber-500/20 dark:text-amber-400",
-  },
-  proposal: {
-    icon: FileText,
-    tone: "bg-emerald-500/12 text-emerald-600 ring-emerald-500/20 dark:text-emerald-400",
-  },
+export const KIND_LOOK: Record<Doc["kind"], { icon: LucideIcon }> = {
+  script: { icon: Target },
+  brochure: { icon: BookOpen },
+  proposal: { icon: FileText },
 };
 
 /** "3 Dec": short enough to never be cut off in the narrow aside. */
@@ -43,33 +28,17 @@ export const shortDate = (iso: string): string =>
     month: "short",
   });
 
-const STATUS: Record<string, { text: string; cls: string; dot: string }> = {
-  ready: {
-    text: "Ready",
-    cls: "bg-emerald-500/12 text-emerald-700 dark:text-emerald-400",
-    dot: "bg-emerald-500",
-  },
-  working: {
-    text: "Being made",
-    cls: "bg-sky-500/12 text-sky-700 dark:text-sky-400",
-    dot: "bg-sky-500 animate-pulse",
-  },
-  error: {
-    text: "Failed",
-    cls: "bg-red-500/12 text-red-700 dark:text-red-400",
-    dot: "bg-red-500",
-  },
+const STATUS: Record<string, { text: string; dot: string }> = {
+  ready: { text: "Ready", dot: "bg-emerald-500" },
+  working: { text: "In progress", dot: "bg-sky-500 animate-pulse" },
+  error: { text: "Failed", dot: "bg-red-500" },
 };
 
-const StatusPill = ({ status }: { status: string }) => {
+/** Colour only on the dot; the word stays muted. */
+const Status = ({ status }: { status: string }) => {
   const look = STATUS[status] ?? STATUS.error;
   return (
-    <span
-      className={cn(
-        "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-1.5 py-0.5 text-[10px] font-medium leading-none",
-        look.cls,
-      )}
-    >
+    <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
       <span className={cn("size-1.5 rounded-full", look.dot)} />
       {look.text}
     </span>
@@ -77,24 +46,7 @@ const StatusPill = ({ status }: { status: string }) => {
 };
 
 const ICON_BUTTON =
-  "grid size-7 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground";
-
-const Tag = ({
-  children,
-  className,
-}: {
-  children: ReactNode;
-  className?: string;
-}) => (
-  <span
-    className={cn(
-      "inline-flex items-center gap-1 whitespace-nowrap rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground",
-      className,
-    )}
-  >
-    {children}
-  </span>
-);
+  "grid size-7 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground";
 
 interface DocCardProps {
   doc: Doc;
@@ -106,7 +58,7 @@ interface DocCardProps {
   onRetry: () => void;
 }
 
-/** One document of the AxiCore panel: kind chip, status, PDF / Open, then progress, the SWOT review or the failure. */
+/** One document row of the AxiCore panel: name, status and date, PDF / Open; then progress, SWOT review or failure. */
 export const DocCard = ({
   doc: d,
   lastGoodPdf,
@@ -116,37 +68,21 @@ export const DocCard = ({
   onApprove,
   onRetry,
 }: DocCardProps) => {
-  const { icon: Icon, tone } = KIND_LOOK[d.kind];
+  const { icon: Icon } = KIND_LOOK[d.kind];
   const pdf = d.pdf || lastGoodPdf;
   return (
-    <div
-      className={cn(
-        "rounded-xl border bg-background/50 p-3 transition-colors hover:bg-background/80",
-        d.status === "error" && "border-red-500/30",
-      )}
-    >
+    <div className="py-3 first:pt-0 last:pb-0">
       <div className="flex items-center gap-3">
-        <span
-          className={cn(
-            "grid size-9 shrink-0 place-items-center rounded-lg ring-1 ring-inset",
-            tone,
-          )}
-        >
-          <Icon className="size-4" />
-        </span>
+        <Icon className="size-4 shrink-0 text-muted-foreground" />
         <div className="min-w-0 grow">
-          <div className="flex items-center gap-2">
-            <span className="truncate text-sm font-semibold leading-5">
-              {KIND[d.kind]}
-            </span>
-            <StatusPill status={d.status} />
-          </div>
-          <div className="truncate text-[11px] leading-4 text-muted-foreground">
-            {d.source === "claude" ? "By Claude · " : ""}
-            {shortDate(d.updated_at)}
+          <div className="text-sm leading-5 font-medium">{KIND[d.kind]}</div>
+          <div className="flex items-center gap-1.5 text-[11px] leading-4 text-muted-foreground">
+            <Status status={d.status} />
+            <span aria-hidden>·</span>
+            <span className="truncate">{shortDate(d.updated_at)}</span>
           </div>
         </div>
-        <div className="flex shrink-0 items-center gap-0.5">
+        <div className="flex shrink-0 items-center">
           {pdf ? (
             <a
               href={pdf}
@@ -173,7 +109,7 @@ export const DocCard = ({
       </div>
 
       {d.status === "working" && d.progress ? (
-        <div className="mt-3">
+        <div className="mt-2.5 pl-7">
           <DocProgress progress={d.progress} />
         </div>
       ) : null}
@@ -183,10 +119,9 @@ export const DocCard = ({
       ) : null}
 
       {d.status === "error" ? (
-        <div className="mt-3 flex items-center gap-2 rounded-lg bg-red-500/8 px-2.5 py-2">
-          <AlertTriangle className="size-3.5 shrink-0 text-red-600 dark:text-red-400" />
+        <div className="mt-2 flex items-center gap-3 pl-7">
           <p
-            className="grow text-xs leading-4 text-red-700 dark:text-red-300"
+            className="grow text-xs leading-4 text-red-600 dark:text-red-400"
             title={d.detail || undefined}
           >
             {d.error || "The AI could not make it."}
@@ -195,7 +130,7 @@ export const DocCard = ({
             <Button
               size="sm"
               variant="outline"
-              className="h-7 shrink-0 gap-1 px-2 text-[11px]"
+              className="h-7 shrink-0 gap-1.5 px-2.5 text-xs"
               disabled={retrying}
               onClick={onRetry}
             >
@@ -209,7 +144,7 @@ export const DocCard = ({
   );
 };
 
-/** The SWOT's review as tags (approval, what the source check did), and the Approve SWOT step. */
+/** The SWOT's review in one quiet line, and the Approve step beside it. */
 const SwotReview = ({
   doc,
   approving,
@@ -220,51 +155,51 @@ const SwotReview = ({
   onApprove: () => void;
 }) => {
   const c = doc.check;
+  const facts = [
+    c?.status === "checked"
+      ? `${c.removed} removed, ${c.changed} reworded`
+      : c?.status === "not_checked"
+        ? "not source-checked"
+        : null,
+    doc.to_confirm ? `${doc.to_confirm} to confirm` : null,
+  ].filter(Boolean);
   return (
-    <div className="mt-3 flex flex-col gap-2 border-t border-dashed pt-3">
-      <div className="flex flex-wrap gap-1" title={c?.reason || undefined}>
+    <div className="mt-2 flex items-center gap-3 pl-7">
+      <p
+        className="grow text-xs leading-4 text-muted-foreground"
+        title={c?.reason || undefined}
+      >
         {doc.approved_at ? (
-          <Tag className="bg-violet-500/12 text-violet-700 dark:text-violet-300">
+          <span className="inline-flex items-center gap-1 text-foreground">
             <Check className="size-3" />
-            Approved{doc.approved_by ? ` by ${doc.approved_by}` : ""}
-          </Tag>
+            Approved
+          </span>
         ) : (
-          <Tag className="bg-amber-500/12 text-amber-700 dark:text-amber-300">
-            Not approved yet
-          </Tag>
+          <span className="text-foreground">Not approved</span>
         )}
-        {c?.status === "checked" ? (
-          <>
-            <Tag>{c.removed} removed</Tag>
-            <Tag>{c.changed} reworded</Tag>
-          </>
-        ) : c?.status === "not_checked" ? (
-          <Tag>Not source-checked</Tag>
+        {facts.length ? ` · ${facts.join(" · ")}` : ""}
+        {!doc.approved_at ? (
+          <span className="block">
+            Brochures and proposals use it once approved.
+          </span>
         ) : null}
-        {doc.to_confirm ? <Tag>{doc.to_confirm} to confirm</Tag> : null}
-      </div>
-      {!doc.approved_at ? (
-        <p className="text-[11px] leading-4 text-muted-foreground">
-          Brochures and proposals use it once it is approved.
-        </p>
-      ) : null}
+      </p>
       {doc.can_approve ? (
         <Button
           size="sm"
           variant="outline"
-          className="h-7 w-full gap-1 text-[11px]"
+          className="h-7 shrink-0 px-2.5 text-xs"
           disabled={approving}
           onClick={onApprove}
         >
-          <Check className="size-3" />
-          {approving ? "Approving…" : "Approve SWOT"}
+          {approving ? "Approving…" : "Approve"}
         </Button>
       ) : null}
     </div>
   );
 };
 
-/** Where the business research stands, as one line with a refresh button. */
+/** Where the business research stands, one line with a text button. */
 export const ResearchChip = ({
   research,
   researching,
@@ -281,32 +216,21 @@ export const ResearchChip = ({
       : research.usable
         ? `Researched ${shortDate(research.researched_at)} · ${research.kept ?? research.evidence} facts`
         : `Researched ${shortDate(research.researched_at)} · too thin`;
-  const good = !!research?.researched_at && research.usable;
   return (
-    <div className="flex h-9 items-center gap-2.5 rounded-xl bg-muted/50 pr-1 pl-3">
-      <Telescope
-        className={cn(
-          "size-3.5 shrink-0",
-          researching
-            ? "animate-pulse text-sky-500"
-            : good
-              ? "text-emerald-500"
-              : "text-muted-foreground",
-        )}
-      />
-      <p className="grow truncate text-xs text-muted-foreground" title={text}>
+    <div className="flex items-center gap-3 text-xs">
+      <span className="text-muted-foreground">Research</span>
+      <span className="grow truncate text-right" title={text}>
         {text}
-      </p>
+      </span>
       <button
         type="button"
         onClick={onRefresh}
         disabled={researching}
         title="Research the business again"
         aria-label="Refresh research"
-        className="inline-flex h-7 shrink-0 items-center gap-1 rounded-lg px-2 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-background hover:text-foreground disabled:opacity-50"
+        className={cn(ICON_BUTTON, "size-6 disabled:opacity-50")}
       >
         <RefreshCw className={cn("size-3", researching && "animate-spin")} />
-        Refresh
       </button>
     </div>
   );

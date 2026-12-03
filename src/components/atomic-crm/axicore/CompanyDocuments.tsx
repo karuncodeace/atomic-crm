@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
-import { Sparkles, Zap } from "lucide-react";
+import { Layers, Loader2 } from "lucide-react";
 import { useCanAccess, useNotify } from "ra-core";
 
 import { engineFetch } from "./axicore";
-import { DocCard, KIND_LOOK, ResearchChip } from "./DocCard";
+import { AsideSection } from "../misc/AsideSection";
+import { DocCard, ResearchChip } from "./DocCard";
 import { KIND, type Doc, type Lead } from "./docsTypes";
 import { MakeBrochure } from "./MakeBrochure";
 import { MakeProposal } from "./MakeProposal";
@@ -166,77 +167,52 @@ export const CompanyDocuments = ({
     !!docs?.some((d) => d.kind === kind && d.status === "working");
 
   return (
-    <section className="relative mb-3 overflow-hidden rounded-2xl border bg-card text-sm shadow-xs">
+    <AsideSection icon={Layers} title="AxiCore documents">
       {dialog}
-      {/* a soft glow behind the header */}
-      <div className="pointer-events-none absolute -top-20 -right-16 size-48 rounded-full bg-violet-500/10 blur-3xl" />
-      <div className="relative flex flex-col gap-3 p-4">
-        <header className="flex items-center gap-3">
-          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-linear-to-br from-violet-500 to-sky-500 text-white shadow-md shadow-violet-500/20">
-            <Zap className="size-4 fill-white/30" />
-          </span>
-          <div className="min-w-0 grow">
-            <h3 className="text-sm leading-5 font-semibold tracking-tight">
-              AxiCore
-            </h3>
-            <p className="truncate text-[11px] leading-4 text-muted-foreground">
-              Lead documents
-            </p>
-          </div>
-          {working ? (
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-sky-500/12 px-2 py-1 text-[10px] leading-none font-medium text-sky-700 dark:text-sky-400">
-              <Sparkles className="size-3 animate-pulse" />
-              Working
-            </span>
+      {error ? (
+        <p className="text-xs text-muted-foreground">
+          Documents are not available right now.
+        </p>
+      ) : (
+        <div className="flex flex-col gap-4">
+          {lead?.can_propose || lead?.can_make_brochure ? (
+            <div className="grid grid-cols-2 gap-2">
+              {lead?.can_propose && isWorking("proposal") ? (
+                <WorkingButton kind="proposal" />
+              ) : lead?.can_propose ? (
+                <MakeProposal
+                  hasProposal={!!docs?.some((d) => d.kind === "proposal")}
+                  working={isWorking("proposal")}
+                  starting={busy === "proposal"}
+                  onMake={makeProposal}
+                />
+              ) : null}
+              {lead?.can_make_brochure && isWorking("brochure") ? (
+                <WorkingButton kind="brochure" />
+              ) : lead?.can_make_brochure ? (
+                <MakeBrochure
+                  hasBrochure={!!docs?.some((d) => d.kind === "brochure")}
+                  working={isWorking("brochure")}
+                  starting={busy === "brochure"}
+                  onMake={makeBrochure}
+                />
+              ) : null}
+            </div>
           ) : null}
-        </header>
-
-        {error ? (
-          <p className="text-xs text-muted-foreground">
-            Documents are not available right now.
-          </p>
-        ) : (
-          <>
-            {lead?.can_propose || lead?.can_make_brochure ? (
-              <div className="grid grid-cols-2 gap-2">
-                {lead?.can_propose && isWorking("proposal") ? (
-                  <WorkingTile kind="proposal" />
-                ) : lead?.can_propose ? (
-                  <MakeProposal
-                    hasProposal={!!docs?.some((d) => d.kind === "proposal")}
-                    working={isWorking("proposal")}
-                    starting={busy === "proposal"}
-                    onMake={makeProposal}
-                  />
-                ) : null}
-                {lead?.can_make_brochure && isWorking("brochure") ? (
-                  <WorkingTile kind="brochure" />
-                ) : lead?.can_make_brochure ? (
-                  <MakeBrochure
-                    hasBrochure={!!docs?.some((d) => d.kind === "brochure")}
-                    working={isWorking("brochure")}
-                    starting={busy === "brochure"}
-                    onMake={makeBrochure}
-                  />
-                ) : null}
-              </div>
-            ) : null}
-            {lead ? (
-              <ResearchChip
-                research={lead.research}
-                researching={!!lead.researching || busy === "research"}
-                onRefresh={refreshResearch}
-              />
-            ) : null}
+          {lead ? (
+            <ResearchChip
+              research={lead.research}
+              researching={!!lead.researching || busy === "research"}
+              onRefresh={refreshResearch}
+            />
+          ) : null}
+          <div className="border-t pt-3">
             {latest.length === 0 ? (
-              <p className="rounded-lg bg-muted/50 px-3 py-4 text-center text-xs text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 Nothing made for this company yet.
               </p>
             ) : (
-              <div className="flex flex-col gap-2">
-                <p className="mt-1 text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
-                  Latest
-                </p>
+              <div className="divide-y">
                 {latest.map((d) => (
                   <DocCard
                     key={d.id}
@@ -258,31 +234,17 @@ export const CompanyDocuments = ({
                 ))}
               </div>
             )}
-          </>
-        )}
-      </div>
-    </section>
+          </div>
+        </div>
+      )}
+    </AsideSection>
   );
 };
 
-/** Takes the start tile's place while that document is being made, so the two tiles stay side by side. */
-const WorkingTile = ({ kind }: { kind: "proposal" | "brochure" }) => {
-  const { icon: Icon, tone } = KIND_LOOK[kind];
-  return (
-    <div className="flex min-w-0 flex-col items-start gap-2 rounded-xl border border-dashed p-3">
-      <span
-        className={`grid size-8 place-items-center rounded-lg ring-1 ring-inset ${tone}`}
-      >
-        <Icon className="size-4 animate-pulse" />
-      </span>
-      <span className="w-full min-w-0">
-        <span className="block truncate text-xs leading-4 font-semibold">
-          {KIND[kind]}
-        </span>
-        <span className="block truncate text-[11px] leading-4 text-muted-foreground">
-          Being made…
-        </span>
-      </span>
-    </div>
-  );
-};
+/** Takes a start button's place while that document is being made, so the two buttons stay side by side. */
+const WorkingButton = ({ kind }: { kind: "proposal" | "brochure" }) => (
+  <div className="inline-flex h-9 min-w-0 items-center justify-center gap-2 rounded-lg border border-dashed px-3 text-xs text-muted-foreground">
+    <Loader2 className="size-3.5 shrink-0 animate-spin" />
+    <span className="truncate">{KIND[kind]}…</span>
+  </div>
+);
