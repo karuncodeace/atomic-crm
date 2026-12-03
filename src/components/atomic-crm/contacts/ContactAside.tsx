@@ -1,3 +1,4 @@
+import { History, ListChecks, Tag, UserRound } from "lucide-react";
 import { useRecordContext, useTranslate } from "ra-core";
 import { EditButton } from "@/components/admin/edit-button";
 import { DeleteButton } from "@/components/admin";
@@ -23,7 +24,7 @@ export const ContactAside = ({ link = "edit" }: { link?: "edit" | "show" }) => {
 
   return (
     <div className="hidden sm:block w-92 min-w-92 text-sm">
-      <div className="mb-4 -ml-1">
+      <div className="mb-3 -ml-1">
         {link === "edit" ? (
           <EditButton label="resources.contacts.action.edit" />
         ) : (
@@ -31,29 +32,34 @@ export const ContactAside = ({ link = "edit" }: { link?: "edit" | "show" }) => {
         )}
       </div>
 
-      {record.company_id ? (
-        <CompanyDocuments companyId={record.company_id} />
-      ) : null}
-
       <AsideSection
+        icon={UserRound}
         title={translate("resources.contacts.field_categories.personal_info")}
       >
         <ContactPersonalInfo />
       </AsideSection>
 
+      {/* AxiCore panel of the contact's company, below the contact details (owner, 2026-12-03) */}
+      {record.company_id ? (
+        <CompanyDocuments companyId={record.company_id} />
+      ) : null}
+
       <AsideSection
+        icon={History}
         title={translate("resources.contacts.field_categories.background_info")}
       >
         <ContactBackgroundInfo />
       </AsideSection>
 
       <AsideSection
+        icon={Tag}
         title={translate("resources.tags.name", { smart_count: 2 })}
       >
         <TagsListEdit />
       </AsideSection>
 
       <AsideSection
+        icon={ListChecks}
         title={translate("resources.tasks.name", { smart_count: 2 })}
       >
         <ReferenceManyField

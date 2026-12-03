@@ -1,5 +1,12 @@
 import { useMutation } from "@tanstack/react-query";
-import { Archive, ArchiveRestore, ArrowLeft, Video } from "lucide-react";
+import {
+  Archive,
+  ArchiveRestore,
+  ArrowLeft,
+  ArrowUpRight,
+  Megaphone,
+  Video,
+} from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import {
@@ -257,22 +264,21 @@ const DealCompanyAside = ({ dealId }: { dealId: Deal["id"] }) => {
 
   return (
     <aside className="w-full lg:w-92 lg:min-w-92">
-      <Card>
-        <CardContent>
-          <Link
-            to={`/companies/${company.id}/show`}
-            className="flex items-center gap-3 mb-6 hover:underline"
-          >
-            <CompanyAvatar />
-            <span className="text-lg font-semibold">{company.name}</span>
-          </Link>
-          <CompanyDocuments companyId={company.id} dealId={dealId} />
-          <ContextInfo record={company} />
-          <CompanyInfo record={company} />
-          <DealPitch company={company} />
-          <AdditionalInfo record={company} />
-        </CardContent>
-      </Card>
+      <Link
+        to={`/companies/${company.id}/show`}
+        className="group mb-3 flex items-center gap-3 rounded-2xl border bg-card p-4 shadow-xs transition-colors hover:bg-muted/40"
+      >
+        <CompanyAvatar />
+        <span className="min-w-0 grow truncate text-base font-semibold">
+          {company.name}
+        </span>
+        <ArrowUpRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+      </Link>
+      <ContextInfo record={company} />
+      <CompanyDocuments companyId={company.id} dealId={dealId} />
+      <CompanyInfo record={company} />
+      <DealPitch company={company} />
+      <AdditionalInfo record={company} />
     </aside>
   );
 };
@@ -378,9 +384,14 @@ const UnarchiveButton = ({ record }: { record: Deal }) => {
 const DealPitch = ({ company }: { company: Company }) => {
   const translate = useTranslate();
   return (
-    <AsideSection title={translate("resources.companies.fields.pitch_point")}>
+    <AsideSection
+      icon={Megaphone}
+      title={translate("resources.companies.fields.pitch_point")}
+    >
       {company.pitch_point ? (
-        <p className="text-sm whitespace-pre-line">{company.pitch_point}</p>
+        <p className="border-l-2 border-primary/40 pl-3 text-sm leading-6 whitespace-pre-line">
+          {company.pitch_point}
+        </p>
       ) : (
         <p className="text-sm text-muted-foreground">
           {translate("resources.deals.pitch.empty")}{" "}

@@ -166,10 +166,9 @@ export const CompanyDocuments = ({
     !!docs?.some((d) => d.kind === kind && d.status === "working");
 
   return (
-    <section className="relative mb-6 overflow-hidden rounded-2xl border bg-card text-sm shadow-sm">
+    <section className="relative mb-3 overflow-hidden rounded-2xl border bg-card text-sm shadow-xs">
       {dialog}
-      {/* brand accent: a thin gradient line on top and a soft glow behind the header */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-linear-to-r from-violet-500 via-sky-500 to-emerald-500" />
+      {/* a soft glow behind the header */}
       <div className="pointer-events-none absolute -top-20 -right-16 size-48 rounded-full bg-violet-500/10 blur-3xl" />
       <div className="relative flex flex-col gap-3 p-4">
         <header className="flex items-center gap-3">
