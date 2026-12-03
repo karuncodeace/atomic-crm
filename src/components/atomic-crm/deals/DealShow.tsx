@@ -266,11 +266,11 @@ const DealCompanyAside = ({ dealId }: { dealId: Deal["id"] }) => {
             <CompanyAvatar />
             <span className="text-lg font-semibold">{company.name}</span>
           </Link>
+          <CompanyDocuments companyId={company.id} dealId={dealId} />
           <ContextInfo record={company} />
           <CompanyInfo record={company} />
           <DealPitch company={company} />
           <AdditionalInfo record={company} />
-          <CompanyDocuments companyId={company.id} dealId={dealId} />
         </CardContent>
       </Card>
     </aside>

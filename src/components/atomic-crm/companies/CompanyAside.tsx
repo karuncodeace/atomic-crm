@@ -40,6 +40,9 @@ export const CompanyAside = ({ link = "edit" }: CompanyAsideProps) => {
         )}
       </div>
 
+      {/* AxiCore documents first, so Make proposal / Make brochure need no scrolling (owner, 2026-12-03) */}
+      <CompanyDocuments companyId={record.id} />
+
       <ContextInfo record={record} />
 
       <CompanyInfo record={record} />
@@ -49,8 +52,6 @@ export const CompanyAside = ({ link = "edit" }: CompanyAsideProps) => {
       <DecisionMakersInfo record={record} />
 
       <PitchInfo record={record} />
-
-      <CompanyDocuments companyId={record.id} />
 
       <AdditionalInfo record={record} />
 

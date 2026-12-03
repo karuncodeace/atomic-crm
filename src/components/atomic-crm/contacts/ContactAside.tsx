@@ -31,6 +31,11 @@ export const ContactAside = ({ link = "edit" }: { link?: "edit" | "show" }) => {
         )}
       </div>
 
+      {/* AxiCore documents of the contact's company first, with Make proposal / Make brochure (owner, 2026-12-03) */}
+      {record.company_id ? (
+        <CompanyDocuments companyId={record.company_id} />
+      ) : null}
+
       <AsideSection
         title={translate("resources.contacts.field_categories.personal_info")}
       >
@@ -42,11 +47,6 @@ export const ContactAside = ({ link = "edit" }: { link?: "edit" | "show" }) => {
       >
         <ContactBackgroundInfo />
       </AsideSection>
-
-      {/* AxiCore documents of the contact's company, with Make proposal (owner, 2026-11-14: "where?" on a contact page) */}
-      {record.company_id ? (
-        <CompanyDocuments companyId={record.company_id} />
-      ) : null}
 
       <AsideSection
         title={translate("resources.tags.name", { smart_count: 2 })}
