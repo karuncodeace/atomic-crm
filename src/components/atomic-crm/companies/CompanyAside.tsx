@@ -19,7 +19,6 @@ import type { Company, Contact } from "../types";
 import { useCompanySectors } from "./useCompanySectors";
 import { useGetSalesName } from "../sales/useGetSalesName";
 import { CompanyDocuments } from "../axicore/CompanyDocuments";
-import { MakeBrochureAction } from "../axicore/MakeBrochureAction";
 import { getCompanyCategoryLabel } from "./companyCategory";
 
 interface CompanyAsideProps {
@@ -41,8 +40,8 @@ export const CompanyAside = ({ link = "edit" }: CompanyAsideProps) => {
         )}
       </div>
 
-      {/* Make brochure under Edit company, above the lead details (owner, 2026-12-03) */}
-      <MakeBrochureAction companyId={record.id} />
+      {/* AxiCore panel under Edit company, above the lead details (owner, 2026-12-03) */}
+      <CompanyDocuments companyId={record.id} />
 
       <ContextInfo record={record} />
 
@@ -53,8 +52,6 @@ export const CompanyAside = ({ link = "edit" }: CompanyAsideProps) => {
       <DecisionMakersInfo record={record} />
 
       <PitchInfo record={record} />
-
-      <CompanyDocuments companyId={record.id} />
 
       <AdditionalInfo record={record} />
 

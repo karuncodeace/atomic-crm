@@ -14,7 +14,6 @@ import type { Contact } from "../types";
 import { ContactMergeButton } from "./ContactMergeButton";
 import { ExportVCardButton } from "./ExportVCardButton";
 import { CompanyDocuments } from "../axicore/CompanyDocuments";
-import { MakeBrochureAction } from "../axicore/MakeBrochureAction";
 
 export const ContactAside = ({ link = "edit" }: { link?: "edit" | "show" }) => {
   const record = useRecordContext<Contact>();
@@ -33,9 +32,7 @@ export const ContactAside = ({ link = "edit" }: { link?: "edit" | "show" }) => {
       </div>
 
       {record.company_id ? (
-        <div className="mb-4">
-          <MakeBrochureAction companyId={record.company_id} />
-        </div>
+        <CompanyDocuments companyId={record.company_id} />
       ) : null}
 
       <AsideSection
@@ -49,11 +46,6 @@ export const ContactAside = ({ link = "edit" }: { link?: "edit" | "show" }) => {
       >
         <ContactBackgroundInfo />
       </AsideSection>
-
-      {/* AxiCore documents of the contact's company, with Make proposal (owner, 2026-11-14: "where?" on a contact page) */}
-      {record.company_id ? (
-        <CompanyDocuments companyId={record.company_id} />
-      ) : null}
 
       <AsideSection
         title={translate("resources.tags.name", { smart_count: 2 })}

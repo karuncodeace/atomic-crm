@@ -1,7 +1,9 @@
-import { Button } from "@/components/ui/button";
+import { KIND_LOOK } from "./DocCard";
+
+import { ActionTile } from "./ActionTile";
 
 /**
- * "Make proposal" in the Documents panel (owner, 2026-11-14): hidden while a proposal is being made, and
+ * "Make proposal" in the AxiCore panel (owner, 2026-11-14): hidden while a proposal is being made, and
  * "Make a new proposal" once one exists. Admins and managers only (the panel checks can_propose).
  */
 export const MakeProposal = ({
@@ -17,18 +19,19 @@ export const MakeProposal = ({
 }) => {
   if (working) return null;
   return (
-    <Button
-      size="sm"
-      variant="outline"
-      className="h-8 w-full text-xs"
-      disabled={starting}
+    <ActionTile
+      icon={KIND_LOOK.proposal.icon}
+      tone={KIND_LOOK.proposal.tone}
+      label={
+        starting
+          ? "Starting…"
+          : hasProposal
+            ? "Make a new proposal"
+            : "Make proposal"
+      }
+      caption="Prices, scope, timeline"
+      starting={starting}
       onClick={onMake}
-    >
-      {starting
-        ? "Starting…"
-        : hasProposal
-          ? "Make a new proposal"
-          : "Make proposal"}
-    </Button>
+    />
   );
 };

@@ -29,7 +29,6 @@ import {
   ContextInfo,
 } from "../companies/CompanyAside";
 import { CompanyDocuments } from "../axicore/CompanyDocuments";
-import { MakeBrochureAction } from "../axicore/MakeBrochureAction";
 import { AsideSection } from "../misc/AsideSection";
 import { CompanyAvatar } from "../companies/CompanyAvatar";
 import { formatLocalizedDate } from "../misc/RelativeDate";
@@ -267,14 +266,11 @@ const DealCompanyAside = ({ dealId }: { dealId: Deal["id"] }) => {
             <CompanyAvatar />
             <span className="text-lg font-semibold">{company.name}</span>
           </Link>
-          <div className="mb-6">
-            <MakeBrochureAction companyId={company.id} dealId={dealId} />
-          </div>
+          <CompanyDocuments companyId={company.id} dealId={dealId} />
           <ContextInfo record={company} />
           <CompanyInfo record={company} />
           <DealPitch company={company} />
           <AdditionalInfo record={company} />
-          <CompanyDocuments companyId={company.id} />
         </CardContent>
       </Card>
     </aside>

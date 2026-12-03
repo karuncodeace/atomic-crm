@@ -1,7 +1,9 @@
-import { Button } from "@/components/ui/button";
+import { KIND_LOOK } from "./DocCard";
+
+import { ActionTile } from "./ActionTile";
 
 /**
- * "Make brochure" in the Documents panel (owner, 2026-12-03): starts a brochure for the lead whatever its call stage.
+ * "Make brochure" in the AxiCore panel (owner, 2026-12-03): starts a brochure for the lead whatever its call stage.
  * Hidden while a brochure is being made; "Make a new brochure" once one exists. Admins and managers only (the panel
  * checks can_make_brochure).
  */
@@ -18,18 +20,19 @@ export const MakeBrochure = ({
 }) => {
   if (working) return null;
   return (
-    <Button
-      size="sm"
-      variant="outline"
-      className="h-8 w-full text-xs"
-      disabled={starting}
+    <ActionTile
+      icon={KIND_LOOK.brochure.icon}
+      tone={KIND_LOOK.brochure.tone}
+      label={
+        starting
+          ? "Starting…"
+          : hasBrochure
+            ? "Make a new brochure"
+            : "Make brochure"
+      }
+      caption="Pitch deck for the client"
+      starting={starting}
       onClick={onMake}
-    >
-      {starting
-        ? "Starting…"
-        : hasBrochure
-          ? "Make a new brochure"
-          : "Make brochure"}
-    </Button>
+    />
   );
 };

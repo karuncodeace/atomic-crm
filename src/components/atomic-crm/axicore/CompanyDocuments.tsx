@@ -1,70 +1,29 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link } from "react-router";
-import { useCanAccess, useNotify, useTranslate } from "ra-core";
+import { Sparkles, Zap } from "lucide-react";
+import { useCanAccess, useNotify } from "ra-core";
 
-import { Button } from "@/components/ui/button";
-import { AsideSection } from "../misc/AsideSection";
-import { formatLocalizedDate } from "../misc/RelativeDate";
 import { engineFetch } from "./axicore";
-import { DocProgress, type Progress } from "./DocProgress";
-import { DOCS_CHANGED_EVENT } from "./MakeBrochureAction";
+import { DocCard, KIND_LOOK, ResearchChip } from "./DocCard";
+import { KIND, type Doc, type Lead } from "./docsTypes";
+import { MakeBrochure } from "./MakeBrochure";
 import { MakeProposal } from "./MakeProposal";
-
-type Doc = {
-  id: number;
-  kind: "script" | "brochure" | "proposal";
-  title: string;
-  status: string;
-  source: string | null;
-  updated_at: string;
-  pdf: string | null;
-  error?: string | null;
-  detail?: string | null;
-  can_retry?: boolean;
-  // SWOT only: the Approve SWOT step and what the critic did (SWOT guide 5.5-5.6)
-  approved_at?: string | null;
-  approved_by?: string | null;
-  can_approve?: boolean;
-  check?: {
-    status: "checked" | "not_checked";
-    removed: number;
-    changed: number;
-    reason: string | null;
-  } | null;
-  to_confirm?: number;
-  // while it is being made: where it is (AxiCore: docProgress in src/web/api.js)
-  progress?: Progress | null;
-};
-type Research = {
-  researched_at: string | null;
-  evidence: number;
-  kept?: number;
-  usable: boolean;
-};
-type Lead = {
-  id: number;
-  research?: Research;
-  researching?: boolean;
-  can_propose?: boolean;
-};
-const KIND: Record<Doc["kind"], string> = {
-  script: "SWOT",
-  brochure: "Brochure",
-  proposal: "Proposal",
-};
+import { usePackagePicker } from "./PackagePicker";
+import type { WebsitePackage } from "./packages";
 
 /**
- * The documents AxiCore made for this company (SWOT, brochure, proposal), for every CRM user.
- * Admins and managers also get a link to open each one in AxiCore 2.0.
- * A document the AI could not make shows why and a Try again button (owner, 2026-11-13: "if any AI is failed or
- * any error show a try again button in crm"); AxiCore never fills in default text instead.
+ * The AxiCore panel of a company (also on its contacts and its leads): Make proposal / Make brochure for admins and
+ * managers, the research state and the newest SWOT, brochure and proposal, for every CRM user. Sits right under Edit
+ * (owner, 2026-12-03: "design it creatively").
+ * A document the AI could not make shows why and a Try again button (owner, 2026-11-13); AxiCore never fills in
+ * default text instead.
  */
 export const CompanyDocuments = ({
   companyId,
+  dealId,
 }: {
   companyId: number | string;
+  dealId?: number | string;
 }) => {
-  const translate = useTranslate();
   const notify = useNotify();
   const { canAccess } = useCanAccess({ resource: "axicore", action: "access" });
   const [docs, setDocs] = useState<Doc[] | null>(null);
@@ -72,6 +31,7 @@ export const CompanyDocuments = ({
   const [retrying, setRetrying] = useState<number | null>(null);
   const [lead, setLead] = useState<Lead | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const { ask, dialog } = usePackagePicker({ confirmLabel: "Make brochure" });
 
   const load = useCallback(
     () =>
@@ -86,11 +46,6 @@ export const CompanyDocuments = ({
   );
   useEffect(() => {
     load();
-  }, [load]);
-  useEffect(() => {
-    const onChange = () => load();
-    window.addEventListener(DOCS_CHANGED_EVENT, onChange);
-    return () => window.removeEventListener(DOCS_CHANGED_EVENT, onChange);
   }, [load]);
 
   // newest one per kind; older versions are reachable in AxiCore 2.0
@@ -107,6 +62,14 @@ export const CompanyDocuments = ({
     const t = setInterval(load, 15000);
     return () => clearInterval(t);
   }, [working, load]);
+
+  // after a start, the new row appears within a few seconds
+  const reloadSoon = async () => {
+    for (const wait of [2500, 5000]) {
+      await new Promise((r) => setTimeout(r, wait));
+      await load();
+    }
+  };
 
   const tryAgain = async (d: Doc) => {
     setRetrying(d.id);
@@ -148,10 +111,7 @@ export const CompanyDocuments = ({
       notify("Proposal started: it shows here with its progress", {
         type: "info",
       });
-      for (const wait of [2500, 5000]) {
-        await new Promise((r) => setTimeout(r, wait));
-        await load();
-      }
+      await reloadSoon();
     } catch (e) {
       notify(`Proposal: ${(e as Error).message}`, { type: "error" });
     } finally {
@@ -176,213 +136,154 @@ export const CompanyDocuments = ({
     }
   };
 
-  const title = translate("crm.axicore.documents", {
-    _: "Documents (AxiCore)",
-  });
-  if (error) {
-    return (
-      <AsideSection title={title}>
-        <p className="text-muted-foreground">
-          Documents are not available right now.
-        </p>
-      </AsideSection>
-    );
-  }
-  if (!docs) return null;
+  // "Make brochure" (owner, 2026-12-03): at any call stage; the package popup opens first when the lead has none
+  const makeBrochure = async () => {
+    let pkg: WebsitePackage | null = null;
+    if (!lead?.package) {
+      pkg = await ask(null);
+      if (!pkg) return;
+    }
+    setBusy("brochure");
+    try {
+      await engineFetch(`/api/axicore/company/${companyId}/brochure`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ package: pkg, deal_id: dealId ?? null }),
+      });
+      notify("Brochure started: it shows here with its progress", {
+        type: "info",
+      });
+      await reloadSoon();
+    } catch (e) {
+      notify(`Brochure: ${(e as Error).message}`, { type: "error" });
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  if (!docs && !error) return null;
+  const isWorking = (kind: Doc["kind"]) =>
+    !!docs?.some((d) => d.kind === kind && d.status === "working");
 
   return (
-    <AsideSection title={title}>
-      {/* Make proposal first (owner, 2026-12-03: "make proposal button to top"); Make brochure sits under Edit company */}
-      <div className="mb-2 flex flex-col gap-2 empty:hidden">
-        {lead?.can_propose ? (
-          <MakeProposal
-            hasProposal={docs.some((d) => d.kind === "proposal")}
-            working={docs.some(
-              (d) => d.kind === "proposal" && d.status === "working",
-            )}
-            starting={busy === "proposal"}
-            onMake={makeProposal}
-          />
-        ) : null}
-      </div>
-      {lead ? (
-        <ResearchLine
-          research={lead.research}
-          researching={!!lead.researching || busy === "research"}
-          onRefresh={refreshResearch}
-        />
-      ) : null}
-      {latest.length === 0 ? (
-        <p className="text-muted-foreground">
-          Nothing made for this company yet.
-        </p>
-      ) : (
-        latest.map((d) => {
-          // a failed newest version: the last finished one stays available
-          const lastGood =
-            d.status !== "ready"
-              ? docs.find((x) => x.kind === d.kind && x.status === "ready")
-              : null;
-          return (
-            <div key={d.id} className="py-1">
-              <div className="flex items-center gap-2">
-                <div className="grow min-w-0">
-                  <div className="font-medium">{KIND[d.kind]}</div>
-                  <div className="text-xs text-muted-foreground truncate">
-                    {d.status === "ready"
-                      ? "Ready"
-                      : d.status === "working"
-                        ? "Being made…"
-                        : "Failed"}
-                    {d.status === "ready" && d.source === "claude"
-                      ? " · written by Claude"
-                      : ""}{" "}
-                    · {formatLocalizedDate(d.updated_at)}
-                  </div>
-                </div>
-                {d.pdf ? (
-                  <a
-                    className="text-xs underline"
-                    href={d.pdf}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    PDF
-                  </a>
-                ) : lastGood?.pdf ? (
-                  <a
-                    className="text-xs underline"
-                    href={lastGood.pdf}
-                    target="_blank"
-                    rel="noreferrer"
-                    title="The last finished version"
-                  >
-                    Last PDF
-                  </a>
+    <section className="relative mb-6 overflow-hidden rounded-2xl border bg-card text-sm shadow-sm">
+      {dialog}
+      {/* brand accent: a thin gradient line on top and a soft glow behind the header */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-linear-to-r from-violet-500 via-sky-500 to-emerald-500" />
+      <div className="pointer-events-none absolute -top-20 -right-16 size-48 rounded-full bg-violet-500/10 blur-3xl" />
+      <div className="relative flex flex-col gap-3 p-4">
+        <header className="flex items-center gap-3">
+          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-linear-to-br from-violet-500 to-sky-500 text-white shadow-md shadow-violet-500/20">
+            <Zap className="size-4 fill-white/30" />
+          </span>
+          <div className="min-w-0 grow">
+            <h3 className="text-sm leading-5 font-semibold tracking-tight">
+              AxiCore
+            </h3>
+            <p className="truncate text-[11px] leading-4 text-muted-foreground">
+              Lead documents
+            </p>
+          </div>
+          {working ? (
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-sky-500/12 px-2 py-1 text-[10px] leading-none font-medium text-sky-700 dark:text-sky-400">
+              <Sparkles className="size-3 animate-pulse" />
+              Working
+            </span>
+          ) : null}
+        </header>
+
+        {error ? (
+          <p className="text-xs text-muted-foreground">
+            Documents are not available right now.
+          </p>
+        ) : (
+          <>
+            {lead?.can_propose || lead?.can_make_brochure ? (
+              <div className="grid grid-cols-2 gap-2">
+                {lead?.can_propose && isWorking("proposal") ? (
+                  <WorkingTile kind="proposal" />
+                ) : lead?.can_propose ? (
+                  <MakeProposal
+                    hasProposal={!!docs?.some((d) => d.kind === "proposal")}
+                    working={isWorking("proposal")}
+                    starting={busy === "proposal"}
+                    onMake={makeProposal}
+                  />
                 ) : null}
-                {canAccess ? (
-                  <Link
-                    className="text-xs underline"
-                    to={`/axicore/${d.kind}/${d.id}`}
-                  >
-                    Open
-                  </Link>
+                {lead?.can_make_brochure && isWorking("brochure") ? (
+                  <WorkingTile kind="brochure" />
+                ) : lead?.can_make_brochure ? (
+                  <MakeBrochure
+                    hasBrochure={!!docs?.some((d) => d.kind === "brochure")}
+                    working={isWorking("brochure")}
+                    starting={busy === "brochure"}
+                    onMake={makeBrochure}
+                  />
                 ) : null}
               </div>
-              {d.status === "working" && d.progress ? (
-                <DocProgress progress={d.progress} />
-              ) : null}
-              {d.kind === "script" && d.status === "ready" ? (
-                <SwotReview
-                  doc={d}
-                  approving={busy === `approve-${d.id}`}
-                  onApprove={() => approve(d)}
-                />
-              ) : null}
-              {d.status === "error" ? (
-                <div className="mt-1 flex items-start gap-2">
-                  <p
-                    className="grow text-xs text-destructive"
-                    title={d.detail || undefined}
-                  >
-                    {d.error || "The AI could not make it."}
-                  </p>
-                  {d.can_retry ? (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="h-7 shrink-0 text-xs"
-                      disabled={retrying === d.id}
-                      onClick={() => tryAgain(d)}
-                    >
-                      {retrying === d.id ? "Starting…" : "Try again"}
-                    </Button>
-                  ) : null}
-                </div>
-              ) : null}
-            </div>
-          );
-        })
-      )}
-    </AsideSection>
+            ) : null}
+            {lead ? (
+              <ResearchChip
+                research={lead.research}
+                researching={!!lead.researching || busy === "research"}
+                onRefresh={refreshResearch}
+              />
+            ) : null}
+            {latest.length === 0 ? (
+              <p className="rounded-lg bg-muted/50 px-3 py-4 text-center text-xs text-muted-foreground">
+                Nothing made for this company yet.
+              </p>
+            ) : (
+              <div className="flex flex-col gap-2">
+                <p className="mt-1 text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
+                  Latest
+                </p>
+                {latest.map((d) => (
+                  <DocCard
+                    key={d.id}
+                    doc={d}
+                    // a failed newest version: the last finished one stays available
+                    lastGoodPdf={
+                      d.status !== "ready"
+                        ? (docs?.find(
+                            (x) => x.kind === d.kind && x.status === "ready",
+                          )?.pdf ?? null)
+                        : null
+                    }
+                    canOpen={!!canAccess}
+                    approving={busy === `approve-${d.id}`}
+                    retrying={retrying === d.id}
+                    onApprove={() => approve(d)}
+                    onRetry={() => tryAgain(d)}
+                  />
+                ))}
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </section>
   );
 };
 
-const ResearchLine = ({
-  research,
-  researching,
-  onRefresh,
-}: {
-  research?: Research;
-  researching: boolean;
-  onRefresh: () => void;
-}) => (
-  <div className="mb-2 flex items-center gap-2">
-    <p className="grow text-xs text-muted-foreground">
-      {researching
-        ? "Researching the business…"
-        : !research?.researched_at
-          ? "Not researched yet"
-          : research.usable
-            ? `Research: ${formatLocalizedDate(research.researched_at)} · ${research.kept ?? research.evidence} sourced facts`
-            : `Research: ${formatLocalizedDate(research.researched_at)} · too thin to write from`}
-    </p>
-    <Button
-      size="sm"
-      variant="outline"
-      className="h-7 shrink-0 text-xs"
-      disabled={researching}
-      onClick={onRefresh}
-    >
-      Refresh research
-    </Button>
-  </div>
-);
-
-/** The SWOT's review: what the source check did, and the Approve SWOT step. */
-const SwotReview = ({
-  doc,
-  approving,
-  onApprove,
-}: {
-  doc: Doc;
-  approving: boolean;
-  onApprove: () => void;
-}) => {
-  const c = doc.check;
-  const checked =
-    c?.status === "checked"
-      ? `Checked against sources: ${c.removed} removed, ${c.changed} reworded`
-      : c?.status === "not_checked"
-        ? "Not checked against sources: read it carefully"
-        : null;
+/** Takes the start tile's place while that document is being made, so the two tiles stay side by side. */
+const WorkingTile = ({ kind }: { kind: "proposal" | "brochure" }) => {
+  const { icon: Icon, tone } = KIND_LOOK[kind];
   return (
-    <div className="mt-1 flex items-start gap-2">
-      <p
-        className="grow text-xs text-muted-foreground"
-        title={c?.reason || undefined}
+    <div className="flex min-w-0 flex-col items-start gap-2 rounded-xl border border-dashed p-3">
+      <span
+        className={`grid size-8 place-items-center rounded-lg ring-1 ring-inset ${tone}`}
       >
-        {[
-          checked,
-          doc.to_confirm ? `${doc.to_confirm} to confirm` : null,
-          doc.approved_at
-            ? `Approved${doc.approved_by ? ` by ${doc.approved_by}` : ""}`
-            : "Not approved: brochures and proposals do not use it yet",
-        ]
-          .filter(Boolean)
-          .join(" · ")}
-      </p>
-      {doc.can_approve ? (
-        <Button
-          size="sm"
-          variant="outline"
-          className="h-7 shrink-0 text-xs"
-          disabled={approving}
-          onClick={onApprove}
-        >
-          {approving ? "Approving…" : "Approve SWOT"}
-        </Button>
-      ) : null}
+        <Icon className="size-4 animate-pulse" />
+      </span>
+      <span className="w-full min-w-0">
+        <span className="block truncate text-xs leading-4 font-semibold">
+          {KIND[kind]}
+        </span>
+        <span className="block truncate text-[11px] leading-4 text-muted-foreground">
+          Being made…
+        </span>
+      </span>
     </div>
   );
 };
