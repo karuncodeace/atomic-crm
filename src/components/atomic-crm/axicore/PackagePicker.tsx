@@ -65,7 +65,9 @@ export const PackageChoices = ({
  * `ask()` opens the popup and resolves with the chosen package, or null when it is cancelled.
  * Render `dialog` once in the component that calls `ask`.
  */
-export function usePackagePicker(): {
+export function usePackagePicker({
+  confirmLabel = "Mark as interested",
+}: { confirmLabel?: string } = {}): {
   ask: (current?: WebsitePackage | null) => Promise<WebsitePackage | null>;
   dialog: ReactNode;
 } {
@@ -102,7 +104,7 @@ export function usePackagePicker(): {
             Cancel
           </Button>
           <Button type="button" disabled={!value} onClick={() => finish(value)}>
-            Mark as interested
+            {confirmLabel}
           </Button>
         </DialogFooter>
       </DialogContent>

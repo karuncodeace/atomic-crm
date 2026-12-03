@@ -28,6 +28,7 @@ import {
   CompanyInfo,
   ContextInfo,
 } from "../companies/CompanyAside";
+import { CompanyDocuments } from "../axicore/CompanyDocuments";
 import { AsideSection } from "../misc/AsideSection";
 import { CompanyAvatar } from "../companies/CompanyAvatar";
 import { formatLocalizedDate } from "../misc/RelativeDate";
@@ -120,7 +121,7 @@ const DealShowContent = () => {
             reference="companies"
             link={false}
           >
-            <DealCompanyAside />
+            <DealCompanyAside dealId={record.id} />
           </ReferenceField>
         )}
       </div>
@@ -250,7 +251,7 @@ const DealSection = ({
 );
 
 /** The lead details of the deal's company: vertical, place, pitch, contacts. */
-const DealCompanyAside = () => {
+const DealCompanyAside = ({ dealId }: { dealId: Deal["id"] }) => {
   const company = useRecordContext<Company>();
   if (!company) return null;
 
@@ -269,6 +270,7 @@ const DealCompanyAside = () => {
           <CompanyInfo record={company} />
           <DealPitch company={company} />
           <AdditionalInfo record={company} />
+          <CompanyDocuments companyId={company.id} dealId={dealId} />
         </CardContent>
       </Card>
     </aside>
