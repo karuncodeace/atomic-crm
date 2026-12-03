@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
-import { Layers, Loader2 } from "lucide-react";
+import { Layers } from "lucide-react";
 import { useCanAccess, useNotify } from "ra-core";
 
 import { engineFetch } from "./axicore";
 import { AsideSection } from "../misc/AsideSection";
-import { DocCard, ResearchChip } from "./DocCard";
+import { DocStation, ResearchStation } from "./DocCard";
 import { KIND, type Doc, type Lead } from "./docsTypes";
 import { MakeBrochure } from "./MakeBrochure";
 import { MakeProposal } from "./MakeProposal";
@@ -166,6 +166,32 @@ export const CompanyDocuments = ({
   const isWorking = (kind: Doc["kind"]) =>
     !!docs?.some((d) => d.kind === kind && d.status === "working");
 
+  const byKind = (k: Doc["kind"]) => latest.find((d) => d.kind === k) ?? null;
+  const lastGood = (k: Doc["kind"]) => {
+    const d = byKind(k);
+    return d && d.status !== "ready"
+      ? (docs?.find((x) => x.kind === k && x.status === "ready")?.pdf ?? null)
+      : null;
+  };
+  const isDone = (k: Doc["kind"]) => byKind(k)?.status === "ready";
+  const researched = !!lead?.research?.researched_at && !!lead.research.usable;
+  const station = (k: Doc["kind"]) => ({
+    kind: k,
+    doc: byKind(k),
+    lastGoodPdf: lastGood(k),
+    canOpen: !!canAccess,
+    approving: busy === `approve-${byKind(k)?.id}`,
+    retrying: retrying === byKind(k)?.id,
+    onApprove: () => {
+      const d = byKind(k);
+      if (d) approve(d);
+    },
+    onRetry: () => {
+      const d = byKind(k);
+      if (d) tryAgain(d);
+    },
+  });
+
   return (
     <AsideSection icon={Layers} title="AxiCore documents">
       {dialog}
@@ -174,77 +200,50 @@ export const CompanyDocuments = ({
           Documents are not available right now.
         </p>
       ) : (
-        <div className="flex flex-col gap-4">
-          {lead?.can_propose || lead?.can_make_brochure ? (
-            <div className="grid grid-cols-2 gap-2">
-              {lead?.can_propose && isWorking("proposal") ? (
-                <WorkingButton kind="proposal" />
-              ) : lead?.can_propose ? (
-                <MakeProposal
-                  hasProposal={!!docs?.some((d) => d.kind === "proposal")}
-                  working={isWorking("proposal")}
-                  starting={busy === "proposal"}
-                  onMake={makeProposal}
-                />
-              ) : null}
-              {lead?.can_make_brochure && isWorking("brochure") ? (
-                <WorkingButton kind="brochure" />
-              ) : lead?.can_make_brochure ? (
+        <ol className="pt-1">
+          {lead ? (
+            <ResearchStation
+              research={lead.research}
+              researching={!!lead.researching || busy === "research"}
+              lineLit={researched && isDone("script")}
+              onRefresh={refreshResearch}
+            />
+          ) : null}
+          <DocStation
+            {...station("script")}
+            lineLit={isDone("script") && isDone("brochure")}
+          />
+          <DocStation
+            {...station("brochure")}
+            lineLit={isDone("brochure") && isDone("proposal")}
+            make={
+              lead?.can_make_brochure ? (
                 <MakeBrochure
-                  hasBrochure={!!docs?.some((d) => d.kind === "brochure")}
+                  hasBrochure={!!byKind("brochure")}
                   working={isWorking("brochure")}
                   starting={busy === "brochure"}
                   onMake={makeBrochure}
                 />
-              ) : null}
-            </div>
-          ) : null}
-          {lead ? (
-            <ResearchChip
-              research={lead.research}
-              researching={!!lead.researching || busy === "research"}
-              onRefresh={refreshResearch}
-            />
-          ) : null}
-          <div className="border-t pt-3">
-            {latest.length === 0 ? (
-              <p className="text-xs text-muted-foreground">
-                Nothing made for this company yet.
-              </p>
-            ) : (
-              <div className="divide-y">
-                {latest.map((d) => (
-                  <DocCard
-                    key={d.id}
-                    doc={d}
-                    // a failed newest version: the last finished one stays available
-                    lastGoodPdf={
-                      d.status !== "ready"
-                        ? (docs?.find(
-                            (x) => x.kind === d.kind && x.status === "ready",
-                          )?.pdf ?? null)
-                        : null
-                    }
-                    canOpen={!!canAccess}
-                    approving={busy === `approve-${d.id}`}
-                    retrying={retrying === d.id}
-                    onApprove={() => approve(d)}
-                    onRetry={() => tryAgain(d)}
-                  />
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
+              ) : null
+            }
+          />
+          <DocStation
+            {...station("proposal")}
+            lineLit={false}
+            last
+            make={
+              lead?.can_propose ? (
+                <MakeProposal
+                  hasProposal={!!byKind("proposal")}
+                  working={isWorking("proposal")}
+                  starting={busy === "proposal"}
+                  onMake={makeProposal}
+                />
+              ) : null
+            }
+          />
+        </ol>
       )}
     </AsideSection>
   );
 };
-
-/** Takes a start button's place while that document is being made, so the two buttons stay side by side. */
-const WorkingButton = ({ kind }: { kind: "proposal" | "brochure" }) => (
-  <div className="inline-flex h-9 min-w-0 items-center justify-center gap-2 rounded-lg border border-dashed px-3 text-xs text-muted-foreground">
-    <Loader2 className="size-3.5 shrink-0 animate-spin" />
-    <span className="truncate">{KIND[kind]}…</span>
-  </div>
-);

@@ -71,7 +71,7 @@ export const DocProgress = ({ progress: p }: { progress: Progress }) => {
                 className={`h-full rounded-full transition-[width] duration-1000 ease-linear ${
                   i === p.step && p.state === "wait"
                     ? "bg-amber-500"
-                    : "bg-primary"
+                    : "bg-indigo-500 dark:bg-indigo-300"
                 }`}
                 style={{
                   width: `${i < p.step ? 100 : i === p.step ? Math.max(4, full * 100) : 0}%`,

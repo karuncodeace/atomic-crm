@@ -71,8 +71,8 @@ const DealShowContent = () => {
       </Link>
       {record.archived_at ? <ArchivedTitle /> : null}
       <div className="flex flex-col lg:flex-row gap-8">
-        <div className="flex-1 min-w-0 flex flex-col gap-4 lg:sticky lg:top-20 lg:self-start lg:max-h-[calc(100svh-6rem)] lg:overflow-y-auto">
-          <Card>
+        <div className="flex-1 min-w-0 flex flex-col gap-4 lg:sticky lg:top-17 lg:self-start lg:max-h-[calc(100svh-5rem)] lg:overflow-y-auto lg:-m-3 lg:p-3">
+          <Card className="bg-linear-to-b from-card to-card/80 shadow-[inset_0_1px_0_rgb(255_255_255/0.05),0_16px_40px_-18px_rgb(0_0_0/0.55)] ring-border">
             <CardContent className="flex flex-col gap-6">
               <DealHeader record={record} />
               <DealDetails record={record} />
@@ -102,7 +102,7 @@ const DealShowContent = () => {
           </Card>
           <DealMeetings deal={record} />
           <DealCallRecordings dealId={record.id} />
-          <Card>
+          <Card className="bg-linear-to-b from-card to-card/80 shadow-[inset_0_1px_0_rgb(255_255_255/0.05),0_16px_40px_-18px_rgb(0_0_0/0.55)] ring-border">
             <CardContent>
               <DealSection
                 title={translate("resources.notes.name", { smart_count: 2 })}

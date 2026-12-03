@@ -258,8 +258,8 @@ const ContactShowContent = () => {
 
   return (
     <div className="mt-2 mb-2 flex gap-8">
-      <div className="min-w-0 flex-1 md:sticky md:top-20 md:self-start md:max-h-[calc(100svh-6rem)] md:overflow-y-auto">
-        <Card>
+      <div className="min-w-0 flex-1 md:sticky md:top-17 md:self-start md:max-h-[calc(100svh-5rem)] md:overflow-y-auto md:-m-3 md:p-3">
+        <Card className="bg-linear-to-b from-card to-card/80 shadow-[inset_0_1px_0_rgb(255_255_255/0.05),0_16px_40px_-18px_rgb(0_0_0/0.55)] ring-border">
           <CardContent>
             <div className="flex">
               <Avatar />

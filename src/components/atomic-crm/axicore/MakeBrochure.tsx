@@ -1,11 +1,8 @@
-import { KIND_LOOK } from "./DocCard";
-
 import { ActionTile } from "./ActionTile";
 
 /**
- * "Make brochure" in the AxiCore panel (owner, 2026-12-03): starts a brochure for the lead whatever its call stage.
- * Hidden while a brochure is being made; "Make a new brochure" once one exists. Admins and managers only (the panel
- * checks can_make_brochure).
+ * Start a brochure from its station in the AxiCore track. Hidden while one is being made; "Make a new brochure" once one
+ * exists. Admins and managers only (the panel checks the lead's permissions).
  */
 export const MakeBrochure = ({
   hasBrochure,
@@ -21,7 +18,6 @@ export const MakeBrochure = ({
   if (working) return null;
   return (
     <ActionTile
-      icon={KIND_LOOK.brochure.icon}
       label={
         starting
           ? "Starting…"
@@ -29,10 +25,8 @@ export const MakeBrochure = ({
             ? "Make a new brochure"
             : "Make brochure"
       }
+      text={starting ? "Starting…" : hasBrochure ? "New version" : "Create"}
       starting={starting}
-      text={
-        starting ? "Starting…" : hasBrochure ? "New brochure" : "Make brochure"
-      }
       onClick={onMake}
     />
   );

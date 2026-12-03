@@ -1,25 +1,14 @@
-import type { LucideIcon } from "lucide-react";
-import {
-  BookOpen,
-  Check,
-  Download,
-  ExternalLink,
-  FileText,
-  RefreshCw,
-  Target,
-} from "lucide-react";
+import type { ReactNode } from "react";
 import { Link } from "react-router";
 
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 import { DocProgress } from "./DocProgress";
+import {
+  STATION_BUTTON,
+  Station,
+  StationLink,
+  type StationState,
+} from "./DocTrack";
 import { KIND, type Doc, type Research } from "./docsTypes";
-
-export const KIND_LOOK: Record<Doc["kind"], { icon: LucideIcon }> = {
-  script: { icon: Target },
-  brochure: { icon: BookOpen },
-  proposal: { icon: FileText },
-};
 
 /** "3 Dec": short enough to never be cut off in the narrow aside. */
 export const shortDate = (iso: string): string =>
@@ -28,123 +17,116 @@ export const shortDate = (iso: string): string =>
     month: "short",
   });
 
-const STATUS: Record<string, { text: string; dot: string }> = {
-  ready: { text: "Ready", dot: "bg-emerald-500" },
-  working: { text: "In progress", dot: "bg-sky-500 animate-pulse" },
-  error: { text: "Failed", dot: "bg-red-500" },
-};
+export const stationState = (d?: Doc | null): StationState =>
+  !d
+    ? "empty"
+    : d.status === "ready"
+      ? "done"
+      : d.status === "working"
+        ? "working"
+        : "failed";
 
-/** Colour only on the dot; the word stays muted. */
-const Status = ({ status }: { status: string }) => {
-  const look = STATUS[status] ?? STATUS.error;
-  return (
-    <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-      <span className={cn("size-1.5 rounded-full", look.dot)} />
-      {look.text}
-    </span>
-  );
-};
-
-const ICON_BUTTON =
-  "grid size-7 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground";
-
-interface DocCardProps {
-  doc: Doc;
+interface DocStationProps {
+  kind: Doc["kind"];
+  doc?: Doc | null;
   lastGoodPdf: string | null;
   canOpen: boolean;
+  lineLit: boolean;
+  last?: boolean;
+  /** The Create / New version button, for kinds the user may start. */
+  make?: ReactNode;
   approving: boolean;
   retrying: boolean;
   onApprove: () => void;
   onRetry: () => void;
 }
 
-/** One document row of the AxiCore panel: name, status and date, PDF / Open; then progress, SWOT review or failure. */
-export const DocCard = ({
+/** One document step of the track: state, PDF / Open, then progress, the SWOT review or the failure. */
+export const DocStation = ({
+  kind,
   doc: d,
   lastGoodPdf,
   canOpen,
+  lineLit,
+  last,
+  make,
   approving,
   retrying,
   onApprove,
   onRetry,
-}: DocCardProps) => {
-  const { icon: Icon } = KIND_LOOK[d.kind];
-  const pdf = d.pdf || lastGoodPdf;
+}: DocStationProps) => {
+  const pdf = d?.pdf || lastGoodPdf;
+  const meta = !d ? (
+    "Not made yet"
+  ) : d.status === "working" ? (
+    "Being written"
+  ) : (
+    <span title={`Updated ${shortDate(d.updated_at)}`}>
+      {d.status === "ready" ? "Ready" : "Failed"}
+    </span>
+  );
   return (
-    <div className="py-3 first:pt-0 last:pb-0">
-      <div className="flex items-center gap-3">
-        <Icon className="size-4 shrink-0 text-muted-foreground" />
-        <div className="min-w-0 grow">
-          <div className="text-sm leading-5 font-medium">{KIND[d.kind]}</div>
-          <div className="flex items-center gap-1.5 text-[11px] leading-4 text-muted-foreground">
-            <Status status={d.status} />
-            <span aria-hidden>·</span>
-            <span className="truncate">{shortDate(d.updated_at)}</span>
-          </div>
-        </div>
-        <div className="flex shrink-0 items-center">
+    <Station
+      state={stationState(d)}
+      lineLit={lineLit}
+      last={last}
+      title={KIND[kind]}
+      meta={meta}
+      actions={
+        <>
           {pdf ? (
-            <a
+            <StationLink
               href={pdf}
               target="_blank"
               rel="noreferrer"
-              title={d.pdf ? "PDF" : "Last PDF (the last finished version)"}
-              aria-label={d.pdf ? "PDF" : "Last PDF"}
-              className={ICON_BUTTON}
+              title={d?.pdf ? "Open the PDF" : "The last finished version"}
             >
-              <Download className="size-3.5" />
-            </a>
+              {d?.pdf ? "PDF" : "Last PDF"}
+            </StationLink>
           ) : null}
-          {canOpen ? (
+          {d && canOpen ? (
             <Link
               to={`/axicore/${d.kind}/${d.id}`}
-              title="Open in AxiCore"
-              aria-label="Open"
-              className={ICON_BUTTON}
+              className="rounded px-1.5 py-0.5 text-xs font-medium text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
             >
-              <ExternalLink className="size-3.5" />
+              Open
             </Link>
           ) : null}
-        </div>
-      </div>
-
-      {d.status === "working" && d.progress ? (
-        <div className="mt-2.5 pl-7">
-          <DocProgress progress={d.progress} />
-        </div>
+          {make}
+        </>
+      }
+    >
+      {d?.status === "working" && d.progress ? (
+        <DocProgress progress={d.progress} />
       ) : null}
-
-      {d.kind === "script" && d.status === "ready" ? (
+      {d?.kind === "script" && d.status === "ready" ? (
         <SwotReview doc={d} approving={approving} onApprove={onApprove} />
       ) : null}
-
-      {d.status === "error" ? (
-        <div className="mt-2 flex items-center gap-3 pl-7">
+      {d?.status === "error" ? (
+        <div className="flex items-start gap-3">
           <p
-            className="grow text-xs leading-4 text-red-600 dark:text-red-400"
+            className="grow text-xs leading-5 text-rose-600 dark:text-rose-300"
             title={d.detail || undefined}
           >
             {d.error || "The AI could not make it."}
           </p>
           {d.can_retry ? (
-            <Button
-              size="sm"
-              variant="outline"
-              className="h-7 shrink-0 gap-1.5 px-2.5 text-xs"
+            <button
+              type="button"
+              className={STATION_BUTTON}
               disabled={retrying}
               onClick={onRetry}
             >
-              <RefreshCw className={cn("size-3", retrying && "animate-spin")} />
               {retrying ? "Starting…" : "Try again"}
-            </Button>
+            </button>
           ) : null}
         </div>
       ) : null}
-    </div>
+    </Station>
   );
 };
 
-/** The SWOT's review in one quiet line, and the Approve step beside it. */
+/** The SWOT's approval and what the source check did, with the Approve step. */
 const SwotReview = ({
   doc,
   approving,
@@ -157,81 +139,84 @@ const SwotReview = ({
   const c = doc.check;
   const facts = [
     c?.status === "checked"
-      ? `${c.removed} removed, ${c.changed} reworded`
+      ? `${c.removed} removed and ${c.changed} reworded by the source check`
       : c?.status === "not_checked"
-        ? "not source-checked"
+        ? "Not checked against sources"
         : null,
-    doc.to_confirm ? `${doc.to_confirm} to confirm` : null,
+    doc.to_confirm ? `${doc.to_confirm} points to confirm` : null,
   ].filter(Boolean);
   return (
-    <div className="mt-2 flex items-center gap-3 pl-7">
+    <div className="flex items-start gap-3">
       <p
-        className="grow text-xs leading-4 text-muted-foreground"
+        className="grow text-xs leading-5 text-muted-foreground"
         title={c?.reason || undefined}
       >
-        {doc.approved_at ? (
-          <span className="inline-flex items-center gap-1 text-foreground">
-            <Check className="size-3" />
-            Approved
-          </span>
-        ) : (
-          <span className="text-foreground">Not approved</span>
-        )}
-        {facts.length ? ` · ${facts.join(" · ")}` : ""}
-        {!doc.approved_at ? (
-          <span className="block">
-            Brochures and proposals use it once approved.
-          </span>
-        ) : null}
+        <span className="text-foreground">
+          {doc.approved_at
+            ? `Approved${doc.approved_by ? ` by ${doc.approved_by}` : ""}.`
+            : "Waiting for approval."}
+        </span>{" "}
+        {doc.approved_at
+          ? facts.join(". ")
+          : "Brochures and proposals use it once approved."}
       </p>
       {doc.can_approve ? (
-        <Button
-          size="sm"
-          variant="outline"
-          className="h-7 shrink-0 px-2.5 text-xs"
+        <button
+          type="button"
+          className={STATION_BUTTON}
           disabled={approving}
           onClick={onApprove}
         >
           {approving ? "Approving…" : "Approve"}
-        </Button>
+        </button>
       ) : null}
     </div>
   );
 };
 
-/** Where the business research stands, one line with a text button. */
-export const ResearchChip = ({
+/** The first step: research on the business, which the SWOT is written from. */
+export const ResearchStation = ({
   research,
   researching,
+  lineLit,
   onRefresh,
 }: {
   research?: Research;
   researching: boolean;
+  lineLit: boolean;
   onRefresh: () => void;
 }) => {
-  const text = researching
-    ? "Researching the business…"
+  const state: StationState = researching
+    ? "working"
     : !research?.researched_at
-      ? "Not researched yet"
+      ? "empty"
       : research.usable
-        ? `Researched ${shortDate(research.researched_at)} · ${research.kept ?? research.evidence} facts`
-        : `Researched ${shortDate(research.researched_at)} · too thin`;
+        ? "done"
+        : "failed";
+  const meta = researching
+    ? "Reading the business"
+    : !research?.researched_at
+      ? "Not done yet"
+      : research.usable
+        ? `${research.kept ?? research.evidence} sourced facts, ${shortDate(research.researched_at)}`
+        : `Too thin to write from, ${shortDate(research.researched_at)}`;
   return (
-    <div className="flex items-center gap-3 text-xs">
-      <span className="text-muted-foreground">Research</span>
-      <span className="grow truncate text-right" title={text}>
-        {text}
-      </span>
-      <button
-        type="button"
-        onClick={onRefresh}
-        disabled={researching}
-        title="Research the business again"
-        aria-label="Refresh research"
-        className={cn(ICON_BUTTON, "size-6 disabled:opacity-50")}
-      >
-        <RefreshCw className={cn("size-3", researching && "animate-spin")} />
-      </button>
-    </div>
+    <Station
+      state={state}
+      lineLit={lineLit}
+      title="Research"
+      meta={meta}
+      actions={
+        <button
+          type="button"
+          onClick={onRefresh}
+          disabled={researching}
+          aria-label="Refresh research"
+          className="rounded px-1.5 py-0.5 text-xs font-medium text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline disabled:opacity-50"
+        >
+          {research?.researched_at ? "Redo" : "Run"}
+        </button>
+      }
+    />
   );
 };
