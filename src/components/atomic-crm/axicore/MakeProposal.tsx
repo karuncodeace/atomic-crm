@@ -17,20 +17,18 @@ export const MakeProposal = ({
 }) => {
   if (working) return null;
   return (
-    <div className="mt-2 border-t pt-2">
-      <Button
-        size="sm"
-        variant="outline"
-        className="h-8 w-full text-xs"
-        disabled={starting}
-        onClick={onMake}
-      >
-        {starting
-          ? "Starting…"
-          : hasProposal
-            ? "Make a new proposal"
-            : "Make proposal"}
-      </Button>
-    </div>
+    <Button
+      size="sm"
+      variant="outline"
+      className="h-8 w-full text-xs"
+      disabled={starting}
+      onClick={onMake}
+    >
+      {starting
+        ? "Starting…"
+        : hasProposal
+          ? "Make a new proposal"
+          : "Make proposal"}
+    </Button>
   );
 };

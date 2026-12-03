@@ -224,6 +224,30 @@ export const CompanyDocuments = ({
 
   return (
     <AsideSection title={title}>
+      {packageDialog}
+      {/* the make buttons first (owner, 2026-12-03: "make proposal button to top") */}
+      <div className="mb-2 flex flex-col gap-2 empty:hidden">
+        {lead?.can_propose ? (
+          <MakeProposal
+            hasProposal={docs.some((d) => d.kind === "proposal")}
+            working={docs.some(
+              (d) => d.kind === "proposal" && d.status === "working",
+            )}
+            starting={busy === "proposal"}
+            onMake={makeProposal}
+          />
+        ) : null}
+        {lead?.can_make_brochure ? (
+          <MakeBrochure
+            hasBrochure={docs.some((d) => d.kind === "brochure")}
+            working={docs.some(
+              (d) => d.kind === "brochure" && d.status === "working",
+            )}
+            starting={busy === "brochure"}
+            onMake={makeBrochure}
+          />
+        ) : null}
+      </div>
       {lead ? (
         <ResearchLine
           research={lead.research}
@@ -323,28 +347,6 @@ export const CompanyDocuments = ({
           );
         })
       )}
-      {packageDialog}
-      {lead?.can_make_brochure &&
-      !docs?.some((d) => d.kind === "brochure" && d.status === "working") ? (
-        <div className="mt-2 border-t pt-2">
-          <MakeBrochure
-            hasBrochure={!!docs?.some((d) => d.kind === "brochure")}
-            working={false}
-            starting={busy === "brochure"}
-            onMake={makeBrochure}
-          />
-        </div>
-      ) : null}
-      {lead?.can_propose ? (
-        <MakeProposal
-          hasProposal={docs.some((d) => d.kind === "proposal")}
-          working={docs.some(
-            (d) => d.kind === "proposal" && d.status === "working",
-          )}
-          starting={busy === "proposal"}
-          onMake={makeProposal}
-        />
-      ) : null}
     </AsideSection>
   );
 };
