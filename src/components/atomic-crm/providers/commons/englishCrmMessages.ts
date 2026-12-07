@@ -405,12 +405,20 @@ export const englishCrmMessages = {
         administrator: "Admin",
         disabled: "Disabled",
       },
+      roles: {
+        admin: "Admin",
+        manager: "Manager",
+        bde: "BDE",
+        super_admin: "Super admin",
+        help: "Admin: everything. Manager: all leads, imports, approvals and reports. BDE: only their assigned leads and calls. Super admin: view-only org-wide access for executives.",
+      },
       create: {
         roles: {
           admin: "Admin",
           manager: "Manager",
           bde: "BDE",
-          help: "Admin: everything. Manager: all leads, imports, approvals and reports. BDE: only their assigned leads and calls.",
+          super_admin: "Super admin",
+          help: "Admin: everything. Manager: all leads, imports, approvals and reports. BDE: only their assigned leads and calls. Super admin: view-only org-wide access for executives.",
         },
         error: "An error occurred while creating the user.",
         success:
@@ -828,7 +836,15 @@ export const englishCrmMessages = {
       role_admin: "Admin",
       role_manager: "Manager",
       role_bde: "BDE",
+      role_super_admin: "Super admin",
       admin: "Administration",
+    },
+    impersonation: {
+      viewing_as: "Viewing as %{name}",
+      stop: "Exit",
+      switch_user: "View as user",
+      pick_user: "Choose a teammate to view the CRM as them",
+      empty: "No other active users to view as",
     },
     header: {
       new: "New",

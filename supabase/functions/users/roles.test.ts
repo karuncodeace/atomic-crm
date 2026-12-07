@@ -12,6 +12,10 @@ describe("resolveRoleUpdate", () => {
       role: "bde",
       administrator: false,
     });
+    expect(resolveRoleUpdate("super_admin", true)).toEqual({
+      role: "super_admin",
+      administrator: false,
+    });
   });
 
   it("keeps legacy clients that only send the administrator flag working", () => {

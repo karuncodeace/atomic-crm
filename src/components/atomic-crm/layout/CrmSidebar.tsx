@@ -48,6 +48,8 @@ import { cn } from "@/lib/utils";
 
 import { AXICORE_APP } from "../axicore/axicore";
 import { PersonAvatar } from "../dashboard/PersonAvatar";
+import { ImpersonationSwitcher } from "../impersonation/ImpersonationBanner";
+import { useImpersonation } from "../impersonation/ImpersonationContext";
 import { useConfigurationContext } from "../root/ConfigurationContext";
 import { GlobalSearchButton } from "../search/GlobalSearchButton";
 import type { Brochure } from "../types";
@@ -285,6 +287,10 @@ const SidebarSection = ({
 const WorkspaceSection = () => {
   const translate = useTranslate();
   const location = useLocation();
+  const { canAccess: canImport } = useCanAccess({
+    resource: "lead_import",
+    action: "list",
+  });
   const items: {
     to: string;
     pattern: string;
@@ -303,12 +309,16 @@ const WorkspaceSection = () => {
       icon: Users,
       label: translate("resources.sales.name", { smart_count: 2 }),
     },
-    {
-      to: "/import",
-      pattern: "/import",
-      icon: Import,
-      label: translate("crm.sidebar.import", { _: "Import" }),
-    },
+    ...(canImport
+      ? [
+          {
+            to: "/import",
+            pattern: "/import",
+            icon: Import,
+            label: translate("crm.sidebar.import", { _: "Import" }),
+          },
+        ]
+      : []),
     {
       to: "/settings",
       pattern: "/settings",
@@ -424,6 +434,20 @@ const ROLE_FALLBACK: Record<string, string> = {
   admin: "Admin",
   manager: "Manager",
   bde: "BDE",
+  super_admin: "Super admin",
+};
+
+const ImpersonationMenuItem = () => {
+  const { canImpersonate } = useImpersonation();
+  if (!canImpersonate) return null;
+  return (
+    <>
+      <DropdownMenuSeparator />
+      <div className="px-1 py-0.5">
+        <ImpersonationSwitcher />
+      </div>
+    </>
+  );
 };
 
 const UserProfile = () => {
@@ -476,6 +500,7 @@ const UserProfile = () => {
             <Settings className="size-4" aria-hidden />
             {translate("crm.settings.title")}
           </DropdownMenuItem>
+          <ImpersonationMenuItem />
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={() => logout()} className="gap-2">
             <LogOut className="size-4" aria-hidden />

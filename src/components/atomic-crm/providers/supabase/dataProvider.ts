@@ -21,6 +21,7 @@ import type {
   SalesFormData,
   SearchResourceName,
   SearchResult,
+  ImpersonationTarget,
   SignUpData,
 } from "../../types";
 import type { ConfigurationContextValue } from "../../root/ConfigurationContext";
@@ -367,6 +368,35 @@ const getDataProviderWithCustomMethods = () => {
         throw new Error(error.message);
       }
       return data;
+    },
+    async getImpersonation(): Promise<ImpersonationTarget | null> {
+      const { data, error } =
+        await getSupabaseClient().rpc("get_impersonation");
+      if (error) {
+        console.error("get_impersonation.error", error);
+        throw new Error(error.message);
+      }
+      return (data as ImpersonationTarget | null) ?? null;
+    },
+    async startImpersonation(
+      targetSalesId: Identifier,
+    ): Promise<ImpersonationTarget> {
+      const { data, error } = await getSupabaseClient().rpc(
+        "start_impersonation",
+        { p_target_sales_id: targetSalesId },
+      );
+      if (error) {
+        console.error("start_impersonation.error", error);
+        throw new Error(error.message);
+      }
+      return data as ImpersonationTarget;
+    },
+    async stopImpersonation(): Promise<void> {
+      const { error } = await getSupabaseClient().rpc("stop_impersonation");
+      if (error) {
+        console.error("stop_impersonation.error", error);
+        throw new Error(error.message);
+      }
     },
     async getDashboardStats(days?: {
       from: string;

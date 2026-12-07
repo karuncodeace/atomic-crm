@@ -28,8 +28,17 @@ export type SalesFormData = {
   disabled: boolean;
 };
 
-/** admin: everything; manager: all leads + team tools; bde: own leads only. */
-export type SalesRole = "admin" | "manager" | "bde";
+/** admin: everything; manager: all leads + team tools; bde: own leads only; super_admin: org-wide read-only (CEO/COO) + impersonation. */
+export type SalesRole = "admin" | "manager" | "bde" | "super_admin";
+
+/** Active "view as" session for a super_admin. */
+export type ImpersonationTarget = {
+  target_sales_id: number;
+  first_name: string;
+  last_name: string;
+  role: SalesRole;
+  email: string;
+};
 
 export type LeadStage =
   | "new"

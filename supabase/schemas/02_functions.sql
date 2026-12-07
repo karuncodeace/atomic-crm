@@ -25,6 +25,7 @@ declare
     v_days_to date := least(coalesce(p_to, v_today), v_today);
     v_days_from date := coalesce(p_from, least(coalesce(p_to, v_today), v_today) - 13);
     v_result jsonb;
+    v_target_role text;
 begin
     if v_role is null then
         raise exception 'Not authorized' using errcode = '42501';
@@ -35,7 +36,13 @@ begin
     if v_days_to - v_days_from > 91 then
         v_days_from := v_days_to - 91;
     end if;
-    v_team := v_role in ('admin', 'manager');
+    -- While impersonating, scope like the target user.
+    if public.crm_is_impersonating() then
+        select s.role into v_target_role from public.sales s where s.id = v_me;
+        v_team := coalesce(v_target_role in ('admin', 'manager'), false);
+    else
+        v_team := v_role in ('admin', 'manager', 'super_admin');
+    end if;
 
     with people as (
         select s.id, s.first_name, s.last_name, s.role, s.avatar,

@@ -412,12 +412,20 @@ export const frenchCrmMessages = {
         administrator: "Admin",
         disabled: "Désactivé",
       },
+      roles: {
+        admin: "Admin",
+        manager: "Manager",
+        bde: "Commercial (BDE)",
+        super_admin: "Super admin",
+        help: "Admin : tout. Manager : tous les prospects, imports, validations et rapports. Commercial : uniquement ses prospects et appels. Super admin : accès lecture seule pour les dirigeants.",
+      },
       create: {
         roles: {
           admin: "Admin",
           manager: "Manager",
           bde: "Commercial (BDE)",
-          help: "Admin : tout. Manager : tous les prospects, imports, validations et rapports. Commercial : uniquement ses prospects et appels.",
+          super_admin: "Super admin",
+          help: "Admin : tout. Manager : tous les prospects, imports, validations et rapports. Commercial : uniquement ses prospects et appels. Super admin : accès lecture seule pour les dirigeants.",
         },
         error:
           "Une erreur s'est produite lors de la création de l'utilisateur.",
@@ -838,7 +846,15 @@ export const frenchCrmMessages = {
       role_admin: "Admin",
       role_manager: "Manager",
       role_bde: "BDE",
+      role_super_admin: "Super admin",
       admin: "Administration",
+    },
+    impersonation: {
+      viewing_as: "Vue en tant que %{name}",
+      stop: "Quitter",
+      switch_user: "Voir en tant que",
+      pick_user: "Choisir un collègue pour voir le CRM comme lui",
+      empty: "Aucun autre utilisateur actif",
     },
     header: {
       new: "Nouveau",

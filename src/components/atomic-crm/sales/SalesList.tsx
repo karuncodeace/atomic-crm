@@ -25,6 +25,8 @@ const ROLE_BADGE_CLASSES: Record<SalesRole, string> = {
   manager:
     "border-violet-200 bg-violet-50 text-violet-700 dark:border-violet-800 dark:bg-violet-950 dark:text-violet-300",
   bde: "border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300",
+  super_admin:
+    "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-300",
 };
 
 const OptionsField = (_props: { label?: string | boolean }) => {

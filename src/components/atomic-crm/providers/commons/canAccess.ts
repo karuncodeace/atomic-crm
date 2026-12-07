@@ -10,7 +10,9 @@ type CanAccessParams<
   record?: RecordType;
 };
 
-const ROLES: readonly SalesRole[] = ["admin", "manager", "bde"];
+const ROLES: readonly SalesRole[] = ["admin", "manager", "bde", "super_admin"];
+
+const WRITE_ACTIONS = new Set(["create", "edit", "delete", "update", "clone"]);
 
 /**
  * The role of a sales record. Records written before roles existed only carry
@@ -29,15 +31,23 @@ export const resolveRole = (sale: {
 
 /**
  * Every role uses the same menus (brochures included), except AxiCore.
- * Which rows each role sees is enforced by RLS, not here. Disabled users never
- * get a role from the auth provider, so they never reach canAccess.
+ * super_admin is read-only (CEO/COO). Which rows each role sees is enforced
+ * by RLS, not here. Disabled users never get a role from the auth provider,
+ * so they never reach canAccess.
  */
 export const canAccess = <
   RecordType extends Record<string, any> = Record<string, any>,
 >(
   role: SalesRole,
   params: CanAccessParams<RecordType>,
-) =>
-  params.resource === "axicore"
-    ? canUseAxiCore(role) // AxiCore 2.0: admins and managers
-    : true;
+) => {
+  if (params.resource === "axicore") {
+    return canUseAxiCore(role); // AxiCore 2.0: admins and managers
+  }
+  if (role === "super_admin") {
+    // Org-wide view only: no creates/edits/deletes, no lead import tooling.
+    if (params.resource === "lead_import") return false;
+    if (WRITE_ACTIONS.has(params.action)) return false;
+  }
+  return true;
+};

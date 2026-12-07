@@ -128,7 +128,10 @@ export const FollowUpsPage = () => {
         <ul className="flex flex-col gap-3">
           {current.data.map((contact) => (
             <li key={contact.id}>
-              <FollowUpCard contact={contact} showOwner={role === "admin"} />
+              <FollowUpCard
+                contact={contact}
+                showOwner={role === "admin" || role === "super_admin"}
+              />
             </li>
           ))}
         </ul>

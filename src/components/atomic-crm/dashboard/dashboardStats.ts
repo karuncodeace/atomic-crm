@@ -162,7 +162,10 @@ export const computeDashboardStatsInMemory = async (
       getAll<Brochure>(dataProvider, "brochures"),
     ]);
 
-  const isTeam = identity?.role === "admin" || identity?.role === "manager";
+  const isTeam =
+    identity?.role === "admin" ||
+    identity?.role === "manager" ||
+    identity?.role === "super_admin";
   const today = todayInCallTimezone(now);
   const thisMonth = monthKey(today);
   const months = lastMonths(today);

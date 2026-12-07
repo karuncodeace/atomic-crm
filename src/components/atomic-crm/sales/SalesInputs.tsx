@@ -12,7 +12,12 @@ import { TextInput } from "@/components/admin/text-input";
 import { resolveRole } from "../providers/commons/canAccess";
 import type { Sale, SalesRole } from "../types";
 
-export const SALES_ROLES: SalesRole[] = ["admin", "manager", "bde"];
+export const SALES_ROLES: SalesRole[] = [
+  "admin",
+  "manager",
+  "bde",
+  "super_admin",
+];
 
 export function SalesInputs() {
   const { identity } = useGetIdentity();

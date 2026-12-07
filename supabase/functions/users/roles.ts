@@ -1,4 +1,4 @@
-export const SALES_ROLES = ["admin", "manager", "bde"] as const;
+export const SALES_ROLES = ["admin", "manager", "bde", "super_admin"] as const;
 export type SalesRole = (typeof SALES_ROLES)[number];
 
 /**

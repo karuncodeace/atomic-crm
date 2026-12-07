@@ -12,6 +12,8 @@ import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
 
 import { DataImportProvider } from "../dataImport/DataImportProvider";
+import { ImpersonationBanner } from "../impersonation/ImpersonationBanner";
+import { ImpersonationProvider } from "../impersonation/ImpersonationContext";
 import { useConfigurationLoader } from "../root/useConfigurationLoader";
 import { CrmSidebar } from "./CrmSidebar";
 import Header from "./Header";
@@ -37,30 +39,33 @@ export const Layout = ({ children }: { children: ReactNode }) => {
   const [isSidebarOpen, setSidebarOpen] = useResponsiveSidebar();
   return (
     <DataImportProvider>
-      <SidebarProvider
-        open={isSidebarOpen}
-        onOpenChange={setSidebarOpen}
-        className="bg-sidebar"
-        style={{ "--sidebar-width-icon": "4.5rem" } as CSSProperties}
-      >
-        <CrmSidebar />
-        <SidebarInset className="min-w-0 bg-background md:mt-2 md:rounded-tl-[1.25rem] md:border-t md:border-l md:border-sidebar-border">
-          <Header />
-          <div
-            className="mx-auto w-full max-w-screen-2xl p-4 lg:px-8 lg:py-6"
-            id="main-content"
-          >
-            <ErrorBoundary FallbackComponent={Error}>
-              <Suspense
-                fallback={<Skeleton className="h-12 w-12 rounded-full" />}
-              >
-                {children}
-              </Suspense>
-            </ErrorBoundary>
-          </div>
-        </SidebarInset>
-      </SidebarProvider>
-      <Notification />
+      <ImpersonationProvider>
+        <SidebarProvider
+          open={isSidebarOpen}
+          onOpenChange={setSidebarOpen}
+          className="bg-sidebar"
+          style={{ "--sidebar-width-icon": "4.5rem" } as CSSProperties}
+        >
+          <CrmSidebar />
+          <SidebarInset className="min-w-0 bg-background md:mt-2 md:rounded-tl-[1.25rem] md:border-t md:border-l md:border-sidebar-border">
+            <ImpersonationBanner />
+            <Header />
+            <div
+              className="mx-auto w-full max-w-screen-2xl p-4 lg:px-8 lg:py-6"
+              id="main-content"
+            >
+              <ErrorBoundary FallbackComponent={Error}>
+                <Suspense
+                  fallback={<Skeleton className="h-12 w-12 rounded-full" />}
+                >
+                  {children}
+                </Suspense>
+              </ErrorBoundary>
+            </div>
+          </SidebarInset>
+        </SidebarProvider>
+        <Notification />
+      </ImpersonationProvider>
     </DataImportProvider>
   );
 };

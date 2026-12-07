@@ -137,8 +137,15 @@ create table public.sales (
     disabled boolean not null default false,
     secondary_emails jsonb not null default '[]'::jsonb,
     role text not null default 'bde',
-    constraint sales_role_check check (role in ('admin', 'manager', 'bde')),
+    constraint sales_role_check check (role in ('admin', 'manager', 'bde', 'super_admin')),
     constraint sales_secondary_emails_is_array check (jsonb_typeof(secondary_emails) = 'array')
+);
+
+-- Active "view as" session for a super_admin (CEO/COO). One row per actor.
+create table public.sales_impersonations (
+    actor_user_id uuid primary key references auth.users (id) on delete cascade,
+    target_sales_id bigint not null references public.sales (id) on delete cascade,
+    created_at timestamp with time zone not null default now()
 );
 
 create unique index uq__sales__user_id on public.sales using btree (user_id);

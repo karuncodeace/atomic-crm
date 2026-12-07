@@ -22,10 +22,23 @@ import type {
   CallOutcome,
   CompleteMeetingInput,
   GoogleConnection,
+  ImpersonationTarget,
   Meeting,
   RescheduleMeetingInput,
   SalesRole,
 } from "../../types";
+import { resolveRole } from "../commons/canAccess";
+
+const IMPERSONATION_KEY = "crm_impersonation";
+
+const readImpersonation = (): ImpersonationTarget | null => {
+  try {
+    const raw = localStorage.getItem(IMPERSONATION_KEY);
+    return raw ? (JSON.parse(raw) as ImpersonationTarget) : null;
+  } catch {
+    return null;
+  }
+};
 import { importLeadsInMemory } from "../../leads/importLeadsInMemory";
 import type { LeadImportResult, LeadImportRow } from "../../leads/leadImport";
 
@@ -342,13 +355,58 @@ export const createDataProvider = ({
       connected: false,
       busy: [] as { start: string; end: string }[],
     }),
-    getDashboardStats: async (days?: { from: string; to: string }) =>
-      computeDashboardStatsInMemory(
+    getImpersonation: async (): Promise<ImpersonationTarget | null> =>
+      readImpersonation(),
+    startImpersonation: async (
+      targetSalesId: Identifier,
+    ): Promise<ImpersonationTarget> => {
+      const identity = await getIdentity();
+      if (
+        (identity as { role?: SalesRole } | undefined)?.role !== "super_admin"
+      ) {
+        throw new Error("Only super admins can impersonate");
+      }
+      const { data: target } = await dataProvider.getOne<Sale>("sales", {
+        id: targetSalesId,
+      });
+      if (!target || target.disabled) {
+        throw new Error("User not found");
+      }
+      if (target.id === identity?.id) {
+        throw new Error("Cannot impersonate yourself");
+      }
+      const session: ImpersonationTarget = {
+        target_sales_id: Number(target.id),
+        first_name: target.first_name,
+        last_name: target.last_name,
+        role: resolveRole(target),
+        email: target.email,
+      };
+      localStorage.setItem(IMPERSONATION_KEY, JSON.stringify(session));
+      return session;
+    },
+    stopImpersonation: async (): Promise<void> => {
+      localStorage.removeItem(IMPERSONATION_KEY);
+    },
+    getDashboardStats: async (days?: { from: string; to: string }) => {
+      const identity = (await getIdentity()) as {
+        id: Identifier;
+        role?: SalesRole;
+      };
+      const impersonation = readImpersonation();
+      const effective = impersonation
+        ? {
+            id: impersonation.target_sales_id,
+            role: impersonation.role,
+          }
+        : identity;
+      return computeDashboardStatsInMemory(
         dataProvider,
-        (await getIdentity()) as { id: Identifier; role?: SalesRole },
+        effective,
         new Date(),
         days,
-      ),
+      );
+    },
     recordFollowupOutcome: async (params: {
       contactId: Identifier;
       outcome: string;
