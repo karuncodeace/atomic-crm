@@ -465,6 +465,7 @@ drop policy if exists "Attachments 1mt4rzk_1" on storage.objects;
 create policy "Attachments 1mt4rzk_1" on storage.objects for insert to authenticated with check (bucket_id = 'attachments' and public.crm_can_write());
 
 -- Impersonation table: only the actor reads their own row (RPCs are SECURITY DEFINER)
+drop policy if exists "Read own impersonation" on public.sales_impersonations;
 create policy "Read own impersonation" on public.sales_impersonations
   for select to authenticated
   using (actor_user_id = auth.uid());
