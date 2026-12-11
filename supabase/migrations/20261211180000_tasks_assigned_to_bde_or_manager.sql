@@ -1,6 +1,7 @@
--- Tasks are only ever assigned to an active BDE or manager. Leads can be
--- imported (and owned) by anyone, e.g. an admin, so every task write maps a
--- non-eligible assignee to null (unassigned) instead of failing.
+-- New task assignments only go to an active BDE or manager. Leads can be
+-- imported (and owned) by anyone, e.g. an admin, so a non-eligible assignee
+-- maps to null (unassigned) instead of failing. Existing assignments are
+-- left as they are.
 
 CREATE OR REPLACE FUNCTION "public"."task_assignee"("p_sales_id" bigint) RETURNS bigint
     LANGUAGE "sql" STABLE SECURITY DEFINER
@@ -18,6 +19,9 @@ CREATE OR REPLACE FUNCTION "public"."enforce_task_assignee"() RETURNS "trigger"
     SET "search_path" TO ''
     AS $$
 begin
+    if tg_op = 'UPDATE' and new.sales_id is not distinct from old.sales_id then
+        return new;
+    end if;
     new.sales_id = public.task_assignee(new.sales_id);
     return new;
 end;
@@ -89,19 +93,6 @@ begin
     return new;
 end;
 $$;
-
--- Open tasks already assigned to someone else (admin, super admin, disabled
--- user) move to the contact's BDE / manager, or become unassigned.
-update public.tasks t
-set sales_id = coalesce(
-        public.task_assignee(c.assigned_to),
-        public.task_assignee(c.sales_id)
-    )
-from public.contacts c
-where c.id = t.contact_id
-  and t.done_date is null
-  and t.sales_id is not null
-  and public.task_assignee(t.sales_id) is null;
 
 revoke all on function public.task_assignee(bigint) from public, anon;
 grant all on function public.task_assignee(bigint) to authenticated;

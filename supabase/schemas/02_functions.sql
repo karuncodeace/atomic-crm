@@ -192,8 +192,8 @@ begin
 end;
 $$;
 
--- Tasks are only assigned to an active BDE or manager; anyone else maps to
--- null (unassigned).
+-- New task assignments only go to an active BDE or manager; anyone else maps
+-- to null (unassigned). Unchanged assignments are left as they are.
 CREATE OR REPLACE FUNCTION "public"."task_assignee"("p_sales_id" bigint) RETURNS bigint
     LANGUAGE "sql" STABLE SECURITY DEFINER
     SET "search_path" TO ''
@@ -210,6 +210,9 @@ CREATE OR REPLACE FUNCTION "public"."enforce_task_assignee"() RETURNS "trigger"
     SET "search_path" TO ''
     AS $$
 begin
+    if tg_op = 'UPDATE' and new.sales_id is not distinct from old.sales_id then
+        return new;
+    end if;
     new.sales_id = public.task_assignee(new.sales_id);
     return new;
 end;
