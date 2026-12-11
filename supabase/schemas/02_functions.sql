@@ -192,6 +192,29 @@ begin
 end;
 $$;
 
+-- Tasks are only assigned to an active BDE or manager; anyone else maps to
+-- null (unassigned).
+CREATE OR REPLACE FUNCTION "public"."task_assignee"("p_sales_id" bigint) RETURNS bigint
+    LANGUAGE "sql" STABLE SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+    select s.id
+    from public.sales s
+    where s.id = p_sales_id
+      and s.role in ('bde', 'manager')
+      and s.disabled is not true;
+$$;
+
+CREATE OR REPLACE FUNCTION "public"."enforce_task_assignee"() RETURNS "trigger"
+    LANGUAGE "plpgsql"
+    SET "search_path" TO ''
+    AS $$
+begin
+    new.sales_id = public.task_assignee(new.sales_id);
+    return new;
+end;
+$$;
+
 -- Hourly pg_cron job (see migration 20261211170000): Not Interested leads
 -- are deleted 3 days after the mark.
 CREATE OR REPLACE FUNCTION "public"."delete_stale_not_interested_deals"() RETURNS integer

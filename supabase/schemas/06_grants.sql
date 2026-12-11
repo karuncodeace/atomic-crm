@@ -290,6 +290,13 @@ revoke all on sequence public.tags_id_seq from anon;
 revoke all on sequence public.tasks_id_seq from anon;
 revoke all on sequence public.import_batches_id_seq from anon;
 
+revoke all on function public.task_assignee(bigint) from public, anon;
+grant all on function public.task_assignee(bigint) to authenticated;
+grant all on function public.task_assignee(bigint) to service_role;
+revoke all on function public.enforce_task_assignee() from public, anon;
+grant all on function public.enforce_task_assignee() to authenticated;
+grant all on function public.enforce_task_assignee() to service_role;
+
 revoke all on function public.set_deal_not_interested_at() from public, anon;
 grant all on function public.set_deal_not_interested_at() to authenticated;
 grant all on function public.set_deal_not_interested_at() to service_role;
