@@ -67,7 +67,7 @@ export const DashboardHero = ({
   const translate = useTranslate();
   const { identity } = useGetIdentity();
   const now = new Date();
-  const firstName = identity?.fullName?.split(" ")[0] ?? "";
+  const displayName = (identity?.fullName ?? "").trim();
   const greeting = greetingKey(now.getHours());
   const isTeam = stats?.scope === "team";
   const targetProgress = stats ? percent(stats.calls_today, stats.target) : 0;
@@ -131,7 +131,7 @@ export const DashboardHero = ({
             {translate(`crm.dashboard.home.greeting_${greeting}`, {
               _: GREETING_FALLBACK[greeting],
             })}
-            {firstName ? `, ${firstName}` : ""}
+            {displayName ? `, ${displayName}` : ""}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {now.toLocaleDateString(undefined, {
