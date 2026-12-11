@@ -7,6 +7,11 @@ import { DateTimeInput } from "@/components/admin";
 
 import { contactOptionText } from "../misc/ContactOption";
 import { useConfigurationContext } from "../root/ConfigurationContext";
+import type { Sale } from "../types";
+import { TASK_ASSIGNEE_ROLES } from "./taskAssignee";
+
+const saleOptionText = (choice: Sale) =>
+  `${choice.first_name} ${choice.last_name}`;
 
 export const TaskFormContent = ({
   selectContact,
@@ -52,6 +57,22 @@ export const TaskFormContent = ({
           helperText={false}
         />
       </div>
+      <ReferenceInput
+        source="sales_id"
+        reference="sales"
+        sort={{ field: "last_name", order: "ASC" }}
+        filter={{
+          "disabled@neq": true,
+          "role@in": `(${TASK_ASSIGNEE_ROLES.join(",")})`,
+        }}
+      >
+        <SelectInput
+          label="resources.tasks.fields.sales_id"
+          optionText={saleOptionText}
+          validate={required()}
+          helperText={false}
+        />
+      </ReferenceInput>
     </div>
   );
 };

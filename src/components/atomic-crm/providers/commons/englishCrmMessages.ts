@@ -470,6 +470,7 @@ export const englishCrmMessages = {
         due_date: "Due date",
         type: "Type",
         contact_id: "Contact",
+        sales_id: "Assigned to",
         due_short: "due",
       },
       action: {

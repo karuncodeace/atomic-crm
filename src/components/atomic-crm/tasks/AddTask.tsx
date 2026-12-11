@@ -27,6 +27,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 
+import { defaultTaskAssignee } from "./taskAssignee";
 import { TaskFormContent } from "./TaskFormContent";
 
 export const AddTask = ({
@@ -109,7 +110,7 @@ export const AddTask = ({
           type: "none",
           contact_id: contact?.id,
           due_date: new Date().toISOString(),
-          sales_id: identity.id,
+          sales_id: defaultTaskAssignee(identity),
         }}
         mutationOptions={{ onSuccess: handleSuccess }}
       >

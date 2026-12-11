@@ -478,6 +478,7 @@ export const frenchCrmMessages = {
         due_date: "Date d'échéance",
         type: "Type",
         contact_id: "Contact",
+        sales_id: "Assignée à",
         due_short: "échéance",
       },
       action: {

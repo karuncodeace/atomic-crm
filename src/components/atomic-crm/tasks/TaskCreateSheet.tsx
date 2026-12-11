@@ -10,6 +10,7 @@ import {
 } from "ra-core";
 import { CreateSheet } from "../misc/CreateSheet";
 import { foreignKeyMapping } from "../notes/foreignKeyMapping";
+import { defaultTaskAssignee } from "./taskAssignee";
 import { TaskFormContent } from "./TaskFormContent";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -79,7 +80,7 @@ export const TaskCreateSheet = ({
         type: "none",
         contact_id,
         due_date: new Date().toISOString(),
-        sales_id: identity.id,
+        sales_id: defaultTaskAssignee(identity),
       }}
       mutationOptions={{
         onSuccess: handleSuccess,
