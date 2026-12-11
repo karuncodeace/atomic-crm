@@ -167,10 +167,45 @@ CREATE OR REPLACE FUNCTION "public"."set_deal_updated_at"() RETURNS "trigger"
     AS $$
 begin
     -- Kanban reordering only shifts index: not a real change of the lead
-    if (to_jsonb(new) - 'index' - 'updated_at') is distinct from (to_jsonb(old) - 'index' - 'updated_at') then
+    if (to_jsonb(new) - 'index' - 'updated_at' - 'not_interested_at') is distinct from (to_jsonb(old) - 'index' - 'updated_at' - 'not_interested_at') then
         new.updated_at = now();
     end if;
     return new;
+end;
+$$;
+
+CREATE OR REPLACE FUNCTION "public"."set_deal_not_interested_at"() RETURNS "trigger"
+    LANGUAGE "plpgsql"
+    SET "search_path" TO ''
+    AS $$
+begin
+    if new.stage = 'not_interested' then
+        if tg_op = 'INSERT' or old.stage is distinct from 'not_interested' then
+            new.not_interested_at = now();
+        else
+            new.not_interested_at = old.not_interested_at;
+        end if;
+    else
+        new.not_interested_at = null;
+    end if;
+    return new;
+end;
+$$;
+
+-- Hourly pg_cron job (see migration 20261211170000): Not Interested leads
+-- are deleted 3 days after the mark.
+CREATE OR REPLACE FUNCTION "public"."delete_stale_not_interested_deals"() RETURNS integer
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+    v_count integer;
+begin
+    delete from public.deals
+    where stage = 'not_interested'
+      and not_interested_at < now() - interval '3 days';
+    get diagnostics v_count = row_count;
+    return v_count;
 end;
 $$;
 

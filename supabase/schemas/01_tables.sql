@@ -113,6 +113,8 @@ create table public.deals (
     -- Meeting (recording) links pasted by the BDE / manager / admin after
     -- meetings: [{"url": "https://...", "title": "Demo call"}]
     meeting_links jsonb not null default '[]'::jsonb,
+    -- When the stage became not_interested; the lead is deleted 3 days later
+    not_interested_at timestamp with time zone,
     constraint deals_meeting_links_is_array check (jsonb_typeof(meeting_links) = 'array')
 );
 

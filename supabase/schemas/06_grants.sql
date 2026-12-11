@@ -290,6 +290,12 @@ revoke all on sequence public.tags_id_seq from anon;
 revoke all on sequence public.tasks_id_seq from anon;
 revoke all on sequence public.import_batches_id_seq from anon;
 
+revoke all on function public.set_deal_not_interested_at() from public, anon;
+grant all on function public.set_deal_not_interested_at() to authenticated;
+grant all on function public.set_deal_not_interested_at() to service_role;
+revoke all on function public.delete_stale_not_interested_deals() from public, anon, authenticated;
+grant all on function public.delete_stale_not_interested_deals() to service_role;
+
 revoke all on function public.dashboard_stats(date, date) from public, anon;
 grant all on function public.dashboard_stats(date, date) to authenticated;
 grant all on function public.dashboard_stats(date, date) to service_role;

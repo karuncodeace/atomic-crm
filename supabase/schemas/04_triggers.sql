@@ -9,3 +9,8 @@ create or replace trigger set_last_connected_at
 create or replace trigger set_deal_updated_at
     before update on public.deals
     for each row execute function public.set_deal_updated_at();
+
+-- Stamps when a lead became Not Interested (deleted 3 days later)
+create or replace trigger set_deal_not_interested_at
+    before insert or update of stage on public.deals
+    for each row execute function public.set_deal_not_interested_at();

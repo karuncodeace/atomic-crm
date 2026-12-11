@@ -56,16 +56,16 @@ const DealList = () => {
 
   return (
     <List
-      // New store key: drops an account manager filter saved by a previous
-      // version of this page, which would otherwise stay applied with no
-      // input left to clear it.
-      storeKey="deals.listParams.v2"
+      // Versioned store key: bumping it drops list params (filters, sort)
+      // saved by a previous version of this page.
+      storeKey="deals.listParams.v3"
       perPage={100}
       filter={{
         "archived_at@is": null,
         ...dateRangeFilter("updated_at", dateRange),
       }}
-      sort={{ field: "index", order: "DESC" }}
+      // Newest leads first; the Kanban still orders each column by index.
+      sort={{ field: "created_at", order: "DESC" }}
       filters={dealFilters}
       actions={<DealActions />}
       pagination={null}
