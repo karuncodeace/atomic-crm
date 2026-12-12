@@ -15,7 +15,7 @@ const nextWorkingDayIso = (fromDate: string) => {
   const date = new Date(`${fromDate}T10:00:00+05:30`);
   do {
     date.setUTCDate(date.getUTCDate() + 1);
-  } while (date.getUTCDay() === 0 || date.getUTCDay() === 6);
+  } while (date.getUTCDay() === 0); // Sunday only; Saturday is a working day
   return date.toISOString();
 };
 

@@ -29,7 +29,8 @@ export const assignDailyCallsInMemory = async (
   const today = options?.today ?? todayInCallTimezone();
   const dow = new Date(`${today}T12:00:00Z`).getUTCDay(); // 0 Sun
   const isoDow = dow === 0 ? 7 : dow;
-  if (isoDow > 5) {
+  // Mon–Sat are working days (ISO 1–6); only Sunday (7) is skipped.
+  if (isoDow === 7) {
     return {
       date: today,
       skipped: true,
