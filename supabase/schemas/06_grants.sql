@@ -239,6 +239,9 @@ grant all on function public.record_followup_outcome(bigint, text, text, timesta
 revoke all on function public.import_leads(text, jsonb) from public, anon;
 grant all on function public.import_leads(text, jsonb) to authenticated;
 grant all on function public.import_leads(text, jsonb) to service_role;
+revoke all on function public.update_leads_from_import(jsonb) from public, anon;
+grant all on function public.update_leads_from_import(jsonb) to authenticated;
+grant all on function public.update_leads_from_import(jsonb) to service_role;
 revoke all on function public.open_cold_deal(bigint, bigint[], bigint, text) from public, anon;
 grant all on function public.open_cold_deal(bigint, bigint[], bigint, text) to authenticated;
 grant all on function public.open_cold_deal(bigint, bigint[], bigint, text) to service_role;

@@ -40,6 +40,7 @@ const readImpersonation = (): ImpersonationTarget | null => {
   }
 };
 import { importLeadsInMemory } from "../../leads/importLeadsInMemory";
+import { updateLeadsFromImportInMemory } from "../../leads/updateLeadsFromImportInMemory";
 import type { LeadImportResult, LeadImportRow } from "../../leads/leadImport";
 
 import type {
@@ -288,6 +289,8 @@ export const createDataProvider = ({
       const identity = await getIdentity();
       return importLeadsInMemory(dataProvider, fileName, rows, identity?.id);
     },
+    updateLeadsFromImport: async (rows: LeadImportRow[]) =>
+      updateLeadsFromImportInMemory(dataProvider, rows),
     assignDailyCalls: async () => assignDailyCallsInMemory(dataProvider),
     // Demo mode: meetings live in memory, never on Google Calendar
     bookMeeting: async (input: BookMeetingInput) => {

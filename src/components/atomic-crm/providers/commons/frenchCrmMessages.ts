@@ -833,12 +833,30 @@ export const frenchCrmMessages = {
       download_rejects: "Télécharger les rejets",
       error: "Échec de l'importation. Veuillez fournir un fichier CSV valide.",
       in_progress: "Import en cours…",
+      mapping_hint_create:
+        "L'entreprise est obligatoire. Les autres colonnes sont optionnelles.",
+      mapping_hint_update:
+        "Mappez Téléphone ou E-mail pour trouver le prospect, et Analyse SWOT (ou d'autres champs) à mettre à jour.",
+      mapping_skip: "— Ignorer —",
+      mapping_title: "Mapper colonnes → CRM",
+      mode_create: "Créer de nouveaux prospects",
+      mode_create_hint:
+        "Crée entreprise + contact + prospect. Les doublons sont ignorés.",
+      mode_label: "Mode d'import",
+      mode_update: "Mettre à jour seulement (ex. SWOT)",
+      mode_update_hint:
+        "Correspondance par téléphone ou e-mail. Aucun nouveau prospect. Les champs mappés (comme SWOT) sont écrits sur l'entreprise.",
       sample_download: "Télécharger un exemple CSV",
       sample_hint:
-        "Colonnes CSV : lead date, company, website, vertical, phone, whatsApp_number, email, Social Media URLs, address, place, priority, business_description, SWOT analysis, Decision Makers, Category.",
+        "Colonnes CSV : lead date, company, website, vertical, phone, whatsApp_number, email, Social Media URLs, address, place, priority, business_description, SWOT analysis, Decision Makers, Category. Ou utilisez Mettre à jour seulement avec le mapping.",
       start: "Démarrer l'import",
+      start_update: "Mettre à jour",
       summary: "Créés %{created}, doublons %{duplicates}, invalides %{invalid}",
       title: "Importer des prospects",
+      update_complete:
+        "Mise à jour terminée. Mis à jour %{updated}, introuvables %{not_found}, invalides %{invalid}",
+      update_summary:
+        "Mis à jour %{updated}, introuvables %{not_found}, invalides %{invalid}, inchangés %{unchanged}",
     },
     sidebar: {
       navigation: "Navigation",

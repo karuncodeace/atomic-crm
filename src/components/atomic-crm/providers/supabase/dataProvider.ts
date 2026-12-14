@@ -38,6 +38,7 @@ import {
 } from "../../axicore/packages";
 import { getIsInitialized } from "./authProvider";
 import type { LeadImportResult, LeadImportRow } from "../../leads/leadImport";
+import type { LeadUpdateResult } from "../../leads/updateLeadsFromImportInMemory";
 import { searchDealCategories } from "./searchDealCategories";
 import type { DashboardStats } from "../../dashboard/dashboardStats";
 import { getSupabaseClient } from "./supabase";
@@ -359,6 +360,19 @@ const getDataProviderWithCustomMethods = () => {
         throw new Error(error.message);
       }
       return data as LeadImportResult;
+    },
+    async updateLeadsFromImport(
+      rows: LeadImportRow[],
+    ): Promise<LeadUpdateResult> {
+      const { data, error } = await getSupabaseClient().rpc(
+        "update_leads_from_import",
+        { p_rows: rows },
+      );
+      if (error) {
+        console.error("update_leads_from_import.error", error);
+        throw new Error(error.message);
+      }
+      return data as LeadUpdateResult;
     },
     async assignDailyCalls() {
       const { data, error } =

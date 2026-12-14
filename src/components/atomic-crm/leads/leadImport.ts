@@ -57,7 +57,10 @@ export interface LeadImportResult {
 }
 
 /** Accepted header names (lowercased, spaces / dashes as underscores). */
-const COLUMN_ALIASES: Record<keyof Omit<LeadImportRow, "row">, string[]> = {
+export const LEAD_COLUMN_ALIASES: Record<
+  keyof Omit<LeadImportRow, "row">,
+  string[]
+> = {
   company_name: [
     "company_name",
     "company",
@@ -114,6 +117,10 @@ const COLUMN_ALIASES: Record<keyof Omit<LeadImportRow, "row">, string[]> = {
   ],
   domain: ["domain", "website", "company_website", "url", "web"],
 };
+
+/** @deprecated use LEAD_COLUMN_ALIASES */
+const COLUMN_ALIASES = LEAD_COLUMN_ALIASES;
+
 const FULL_NAME_ALIASES = [
   "name",
   "contact_name",
@@ -139,11 +146,14 @@ const FREE_EMAIL_DOMAINS = new Set([
   "zoho.com",
 ]);
 
-const normalizeHeader = (header: string) =>
+export const normalizeLeadHeader = (header: string) =>
   header
     .trim()
     .toLowerCase()
     .replace(/[\s\-.]+/g, "_");
+
+/** @deprecated use normalizeLeadHeader */
+const normalizeHeader = normalizeLeadHeader;
 
 const pick = (record: Record<string, string>, aliases: string[]) => {
   for (const alias of aliases) {

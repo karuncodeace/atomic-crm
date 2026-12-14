@@ -822,13 +822,30 @@ export const englishCrmMessages = {
       error:
         "Failed to import this file. Please make sure you provided a valid CSV.",
       in_progress: "Import in progress…",
+      mapping_hint_create: "Company is required. Other columns are optional.",
+      mapping_hint_update:
+        "Map Phone or Email to find the lead, and SWOT analysis (or other fields) to update.",
+      mapping_skip: "— Skip —",
+      mapping_title: "Map sheet columns → CRM",
+      mode_create: "Create new leads",
+      mode_create_hint:
+        "Creates company + contact + lead. Duplicates are skipped.",
+      mode_label: "Import mode",
+      mode_update: "Update existing only (e.g. SWOT)",
+      mode_update_hint:
+        "Match by phone or email. No new leads. Mapped fields (like SWOT) are written on the company.",
       sample_download: "Download CSV sample",
       sample_hint:
-        "CSV columns: lead date, company, website, vertical, phone, whatsApp_number, email, Social Media URLs, address, place, priority, business_description, SWOT analysis, Decision Makers, Category.",
+        "CSV columns: lead date, company, website, vertical, phone, whatsApp_number, email, Social Media URLs, address, place, priority, business_description, SWOT analysis, Decision Makers, Category. Or use Update existing only with column mapping.",
       start: "Start import",
+      start_update: "Update leads",
       summary:
         "Created %{created}, duplicates %{duplicates}, invalid %{invalid}",
       title: "Import leads",
+      update_complete:
+        "Lead update complete. Updated %{updated}, not found %{not_found}, invalid %{invalid}",
+      update_summary:
+        "Updated %{updated}, not found %{not_found}, invalid %{invalid}, unchanged %{unchanged}",
     },
     sidebar: {
       navigation: "Navigation",
