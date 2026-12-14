@@ -291,6 +291,22 @@ export const createDataProvider = ({
     },
     updateLeadsFromImport: async (rows: LeadImportRow[]) =>
       updateLeadsFromImportInMemory(dataProvider, rows),
+    updateCompanySwot: async (
+      companyId: Identifier,
+      swotAnalysis: string | null,
+    ) => {
+      const { data: company } = await dataProvider.getOne<Company>(
+        "companies",
+        {
+          id: companyId,
+        },
+      );
+      await dataProvider.update<Company>("companies", {
+        id: companyId,
+        data: { swot_analysis: swotAnalysis },
+        previousData: company,
+      });
+    },
     assignDailyCalls: async () => assignDailyCallsInMemory(dataProvider),
     // Demo mode: meetings live in memory, never on Google Calendar
     bookMeeting: async (input: BookMeetingInput) => {

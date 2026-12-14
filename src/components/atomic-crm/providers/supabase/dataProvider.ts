@@ -374,6 +374,19 @@ const getDataProviderWithCustomMethods = () => {
       }
       return data as LeadUpdateResult;
     },
+    async updateCompanySwot(
+      companyId: Identifier,
+      swotAnalysis: string | null,
+    ): Promise<void> {
+      const { error } = await getSupabaseClient().rpc("update_company_swot", {
+        p_company_id: companyId,
+        p_swot_analysis: swotAnalysis,
+      });
+      if (error) {
+        console.error("update_company_swot.error", error);
+        throw new Error(error.message);
+      }
+    },
     async assignDailyCalls() {
       const { data, error } =
         await getSupabaseClient().rpc("assign_daily_calls");

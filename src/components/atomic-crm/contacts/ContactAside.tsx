@@ -2,6 +2,7 @@ import { History, ListChecks, Tag, UserRound } from "lucide-react";
 import { useRecordContext, useTranslate } from "ra-core";
 import { EditButton } from "@/components/admin/edit-button";
 import { DeleteButton } from "@/components/admin";
+import { ReferenceField } from "@/components/admin/reference-field";
 import { ReferenceManyField } from "@/components/admin/reference-many-field";
 import { ShowButton } from "@/components/admin/show-button";
 
@@ -15,6 +16,7 @@ import type { Contact } from "../types";
 import { ContactMergeButton } from "./ContactMergeButton";
 import { ExportVCardButton } from "./ExportVCardButton";
 import { CompanyDocuments } from "../axicore/CompanyDocuments";
+import { SwotAnalysisAside } from "../companies/SwotAnalysis";
 
 export const ContactAside = ({ link = "edit" }: { link?: "edit" | "show" }) => {
   const record = useRecordContext<Contact>();
@@ -42,6 +44,11 @@ export const ContactAside = ({ link = "edit" }: { link?: "edit" | "show" }) => {
       {/* AxiCore panel of the contact's company, below the contact details (owner, 2026-12-03) */}
       {record.company_id ? (
         <CompanyDocuments companyId={record.company_id} />
+      ) : null}
+      {record.company_id ? (
+        <ReferenceField source="company_id" reference="companies" link={false}>
+          <SwotAnalysisAside />
+        </ReferenceField>
       ) : null}
 
       <AsideSection
