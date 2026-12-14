@@ -94,6 +94,46 @@ export const importLeadsInMemory = async (
       (lead.phone && seenPhones.has(lead.phone)) ||
       (lead.email && seenEmails.has(lead.email))
     ) {
+      // Re-import: fill empty SWOT on the existing company, no new contact.
+      if (lead.swot_analysis) {
+        let company: Company | undefined;
+        if (existingId != null) {
+          const existing = contacts.find((c) => c.id === existingId);
+          if (existing?.company_id != null) {
+            company = companies.find((c) => c.id === existing.company_id);
+            if (!company) {
+              try {
+                ({ data: company } = await dataProvider.getOne<Company>(
+                  "companies",
+                  { id: existing.company_id },
+                ));
+              } catch {
+                company = undefined;
+              }
+            }
+          }
+        }
+        if (!company) {
+          company =
+            (lead.domain && companyByKey.get(`domain:${lead.domain}`)) ||
+            companyByKey.get(`name:${lead.company_name.toLowerCase()}`);
+        }
+        if (company && !company.swot_analysis) {
+          const { data: updated } = await dataProvider.update<Company>(
+            "companies",
+            {
+              id: company.id,
+              data: { swot_analysis: lead.swot_analysis },
+              previousData: company,
+            },
+          );
+          if (lead.domain) companyByKey.set(`domain:${lead.domain}`, updated);
+          companyByKey.set(`name:${updated.name.toLowerCase()}`, updated);
+          const idx = companies.findIndex((c) => c.id === updated.id);
+          if (idx >= 0) companies[idx] = updated;
+          else companies.push(updated);
+        }
+      }
       report.push({
         row: lead.row,
         status: "duplicate",

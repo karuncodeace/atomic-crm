@@ -36,9 +36,17 @@ const setup = () =>
         first_name: "Existing",
         phone_e164: "+919999999999",
         email_jsonb: [{ email: "old@acme.com", type: "Work" }],
+        company_id: 5,
       },
     ],
-    companies: [{ id: 5, name: "Beta Traders", website: "https://beta.in" }],
+    companies: [
+      {
+        id: 5,
+        name: "Beta Traders",
+        website: "https://beta.in",
+        swot_analysis: null,
+      },
+    ],
     import_batches: [],
     deals: [],
   });
@@ -125,6 +133,33 @@ describe("importLeadsInMemory", () => {
         [4, "duplicate", "duplicate in file"],
       ],
     );
+  });
+
+  it("fills empty SWOT on an existing lead when the row is a duplicate", async () => {
+    const dataProvider = setup();
+
+    const result = await importLeadsInMemory(dataProvider, "leads-swot.csv", [
+      lead(1, {
+        phone: "+919999999999",
+        company_name: "Beta Traders",
+        domain: "beta.in",
+        swot_analysis: "S: Network. W: Stock. O: Export. T: Rivals.",
+      }),
+    ]);
+
+    expect(result).toMatchObject({ created: 0, duplicates: 1 });
+    const { data: company } = await dataProvider.getOne("companies", {
+      id: 5,
+    });
+    expect(company.swot_analysis).toBe(
+      "S: Network. W: Stock. O: Export. T: Rivals.",
+    );
+    const { data: contacts } = await dataProvider.getList("contacts", {
+      pagination: { page: 1, perPage: 10 },
+      sort: { field: "id", order: "ASC" },
+      filter: {},
+    });
+    expect(contacts).toHaveLength(1);
   });
 
   it("reuses a company with the same domain or name", async () => {
