@@ -453,8 +453,13 @@ export const frenchCrmMessages = {
       name: "Tâche |||| Tâches",
       empty:
         "Aucun appel dans votre file. Cliquez sur « Affecter les appels du jour ».",
+      team_empty:
+        "Cliquez sur « Affecter les appels du jour » pour remplir les files BDE et managers.",
       progress:
         "%{done} terminés aujourd'hui · %{open} ouverts · quota %{quota}",
+      team_progress:
+        "%{done} terminés aujourd'hui · %{open} ouverts dans l'équipe",
+      assigned_to: "Assigné à",
       assign_today: "Affecter les appels du jour",
       assigning: "Affectation…",
       assign_done: "%{assigned} nouveaux appels affectés",
@@ -540,6 +545,7 @@ export const frenchCrmMessages = {
   crm: {
     calls: {
       empty_title: "Votre liste d'appels est vide",
+      team_empty_title: "Aucun appel ouvert dans l'équipe",
     },
     date_range: {
       all: "Toutes les dates",

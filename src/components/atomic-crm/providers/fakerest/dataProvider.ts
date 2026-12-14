@@ -286,8 +286,14 @@ export const createDataProvider = ({
       fileName: string,
       rows: LeadImportRow[],
     ): Promise<LeadImportResult> => {
-      const identity = await getIdentity();
-      return importLeadsInMemory(dataProvider, fileName, rows, identity?.id);
+      const identity = (await getIdentity()) as
+        { id?: Identifier; role?: SalesRole } | undefined;
+      // Only BDE / manager may own imported leads; admin leaves them in the pool.
+      const dialerId =
+        identity?.role === "bde" || identity?.role === "manager"
+          ? identity.id
+          : undefined;
+      return importLeadsInMemory(dataProvider, fileName, rows, dialerId);
     },
     updateLeadsFromImport: async (rows: LeadImportRow[]) =>
       updateLeadsFromImportInMemory(dataProvider, rows),
@@ -906,6 +912,25 @@ export const createDataProvider = ({
   return withCompanyContacts(dataProvider);
 };
 
+/** Only an active BDE / manager may own a lead in demo mode. */
+const dialerSalesId = async (
+  dataProvider: DataProvider,
+  salesId: Identifier | null | undefined,
+): Promise<Identifier | null> => {
+  if (salesId == null) return null;
+  try {
+    const { data: sale } = await dataProvider.getOne<Sale>("sales", {
+      id: salesId,
+    });
+    if (!sale.disabled && (sale.role === "bde" || sale.role === "manager")) {
+      return sale.id;
+    }
+  } catch {
+    // Missing sale → unowned pool lead.
+  }
+  return null;
+};
+
 /**
  * Companies saved with their contact list (the company form) also sync the
  * contacts, like the save_company_with_contacts() function of the Supabase
@@ -932,11 +957,19 @@ const withCompanyContacts = (
           sort: { field: "id", order: "ASC" },
         },
       );
+      const dialerId = await dialerSalesId(dataProvider, data.sales_id);
+      if (dialerId == null && data.sales_id != null) {
+        await dataProvider.update<Company>("companies", {
+          id: result.data.id,
+          data: { sales_id: null },
+          previousData: result.data,
+        });
+      }
       await openColdDeal(
         dataProvider,
         result.data.id,
         linkedContacts.map((contact) => contact.id),
-        data.sales_id,
+        dialerId,
         data.name ?? result.data.name,
       );
     }

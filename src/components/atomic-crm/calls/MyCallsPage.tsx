@@ -39,6 +39,8 @@ export const MyCallsPage = () => {
   const ownQueue = role === "bde" || role === "manager";
   const quota = quotaForRole(role);
 
+  // BDE / manager: personal queue. Admin / super_admin: team-wide open
+  // calls, each card labeled with who it's assigned to.
   const { data: openRows = [], isPending: openPending } =
     useGetList<CallAssignment>("call_assignments", {
       pagination: { page: 1, perPage: 100 },
@@ -96,11 +98,19 @@ export const MyCallsPage = () => {
         title={translate("resources.call_assignments.name", {
           smart_count: 2,
         })}
-        description={translate("resources.call_assignments.progress", {
-          done: doneCount,
-          open: openCount,
-          quota,
-        })}
+        description={
+          ownQueue
+            ? translate("resources.call_assignments.progress", {
+                done: doneCount,
+                open: openCount,
+                quota,
+              })
+            : translate("resources.call_assignments.team_progress", {
+                done: doneCount,
+                open: openCount,
+                _: "%{done} done today · %{open} open across the team",
+              })
+        }
         actions={
           <Button
             type="button"
@@ -114,22 +124,34 @@ export const MyCallsPage = () => {
           </Button>
         }
       />
-      <DailyProgress done={doneCount} quota={quota} />
+      {ownQueue ? <DailyProgress done={doneCount} quota={quota} /> : null}
 
       {isPending ? null : openRows.length === 0 ? (
         <EmptyState
           icon={PhoneCall}
-          title={translate("crm.calls.empty_title", {
-            _: "Your call list is empty",
-          })}
-          description={translate("resources.call_assignments.empty")}
+          title={
+            ownQueue
+              ? translate("crm.calls.empty_title", {
+                  _: "Your call list is empty",
+                })
+              : translate("crm.calls.team_empty_title", {
+                  _: "No open calls on the team",
+                })
+          }
+          description={
+            ownQueue
+              ? translate("resources.call_assignments.empty")
+              : translate("resources.call_assignments.team_empty", {
+                  _: "Click “Assign today's calls” to fill BDE and manager queues.",
+                })
+          }
         />
       ) : (
         <ul className="flex flex-col gap-3">
           {openRows.map((row) => (
             <li key={row.id}>
               <RecordContextProvider value={row}>
-                <CallAssignmentCard />
+                <CallAssignmentCard showAssignee={!ownQueue} />
               </RecordContextProvider>
             </li>
           ))}
@@ -139,7 +161,11 @@ export const MyCallsPage = () => {
   );
 };
 
-const CallAssignmentCard = () => {
+const CallAssignmentCard = ({
+  showAssignee = false,
+}: {
+  showAssignee?: boolean;
+}) => {
   const record = useRecordContext<CallAssignment>();
   const translate = useTranslate();
   const [open, setOpen] = useState(false);
@@ -175,6 +201,22 @@ const CallAssignmentCard = () => {
             <ContactSummary />
           </ReferenceField>
         </div>
+        {showAssignee ? (
+          <p className="text-xs text-muted-foreground">
+            {translate("resources.call_assignments.assigned_to", {
+              _: "Assigned to",
+            })}
+            :{" "}
+            <ReferenceField
+              source="sales_id"
+              reference="sales"
+              link={false}
+              empty="—"
+            >
+              <AssigneeName />
+            </ReferenceField>
+          </p>
+        ) : null}
         <p className="text-xs text-muted-foreground">
           {translate("crm.common.connected_at", { _: "Connected" })}:{" "}
           <ReferenceField
@@ -203,6 +245,13 @@ const CallAssignmentCard = () => {
       />
     </Card>
   );
+};
+
+const AssigneeName = () => {
+  const sale = useRecordContext<{ first_name?: string; last_name?: string }>();
+  if (!sale) return null;
+  const name = [sale.first_name, sale.last_name].filter(Boolean).join(" ");
+  return <span className="font-medium text-foreground">{name || "—"}</span>;
 };
 
 const ContactSummary = () => {

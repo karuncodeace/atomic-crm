@@ -446,7 +446,11 @@ export const englishCrmMessages = {
       name: "Task |||| Tasks",
       empty:
         "No calls in your queue. Click “Assign today's calls” to pull today's leads.",
+      team_empty:
+        "Click “Assign today's calls” to fill BDE and manager queues.",
       progress: "%{done} done today · %{open} open · quota %{quota}",
+      team_progress: "%{done} done today · %{open} open across the team",
+      assigned_to: "Assigned to",
       assign_today: "Assign today's calls",
       assigning: "Assigning…",
       assign_done: "Assigned %{assigned} new calls",
@@ -532,6 +536,7 @@ export const englishCrmMessages = {
   crm: {
     calls: {
       empty_title: "Your call list is empty",
+      team_empty_title: "No open calls on the team",
     },
     date_range: {
       all: "All time",
