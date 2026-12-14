@@ -101,6 +101,13 @@ export function useCompanyImport(): ProcessImportBatch {
               tax_identifier: cell(row, "tax_identifier"),
               lead_date: leadDate,
               pitch_point: cell(row, "pitch_point", "pitch"),
+              swot_analysis: cell(
+                row,
+                "swot_analysis",
+                "swot",
+                "swot_text",
+                "swot_analysis_text",
+              ),
               priority: toConfiguredValue(
                 cell(row, "priority") ?? null,
                 PRIORITY_OPTIONS,

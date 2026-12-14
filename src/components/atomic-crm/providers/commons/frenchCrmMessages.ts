@@ -835,7 +835,7 @@ export const frenchCrmMessages = {
       in_progress: "Import en cours…",
       sample_download: "Télécharger un exemple CSV",
       sample_hint:
-        "Colonnes CSV : lead date, company, website, vertical, phone, whatsApp_number, email, Social Media URLs, address, place, priority, business_description, Decision Makers, Category.",
+        "Colonnes CSV : lead date, company, website, vertical, phone, whatsApp_number, email, Social Media URLs, address, place, priority, business_description, SWOT analysis, Decision Makers, Category.",
       start: "Démarrer l'import",
       summary: "Créés %{created}, doublons %{duplicates}, invalides %{invalid}",
       title: "Importer des prospects",

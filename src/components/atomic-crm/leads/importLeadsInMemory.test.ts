@@ -16,6 +16,7 @@ const lead = (row: number, overrides: Partial<LeadImportRow> = {}) => ({
   industry: "FMCG",
   pitch: "Ask about distribution",
   business_description: "Wholesale spices",
+  swot_analysis: "S: Brand. W: Reach. O: Online. T: Price.",
   decision_makers: "",
   category: "not_categorized" as const,
   lead_date: "2026-03-15",
@@ -79,6 +80,7 @@ describe("importLeadsInMemory", () => {
     });
     expect(company).toMatchObject({
       business_description: "Wholesale spices",
+      swot_analysis: "S: Brand. W: Reach. O: Online. T: Price.",
       decision_makers: "1. Ravi Kumar — Owner — +91 98765 43210",
       category: "branding",
     });

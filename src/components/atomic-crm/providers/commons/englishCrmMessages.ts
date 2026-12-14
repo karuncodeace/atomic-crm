@@ -824,7 +824,7 @@ export const englishCrmMessages = {
       in_progress: "Import in progress…",
       sample_download: "Download CSV sample",
       sample_hint:
-        "CSV columns: lead date, company, website, vertical, phone, whatsApp_number, email, Social Media URLs, address, place, priority, business_description, Decision Makers, Category.",
+        "CSV columns: lead date, company, website, vertical, phone, whatsApp_number, email, Social Media URLs, address, place, priority, business_description, SWOT analysis, Decision Makers, Category.",
       start: "Start import",
       summary:
         "Created %{created}, duplicates %{duplicates}, invalid %{invalid}",

@@ -70,6 +70,7 @@ describe("mapLeadRecord", () => {
         industry: "FMCG",
         pitch: "Ask about distribution",
         business_description: "",
+        swot_analysis: "",
         decision_makers: "",
         category: "not_categorized",
         lead_date: "",
@@ -98,6 +99,8 @@ describe("mapLeadRecord", () => {
         place: "Kochi",
         priority: "high",
         business_description: "Retail electronics",
+        "SWOT analysis":
+          "S: Local network. W: No online store. O: B2B expansion. T: Price war.",
         "Decision Makers":
           "1. Vijay Nair — Branch Manager — +91 88489 22249\n2. Prasanth K — Project Manager",
         Category: "E-commerce",
@@ -118,6 +121,8 @@ describe("mapLeadRecord", () => {
         industry: "Electronics",
         pitch: "",
         business_description: "Retail electronics",
+        swot_analysis:
+          "S: Local network. W: No online store. O: B2B expansion. T: Price war.",
         decision_makers:
           "1. Vijay Nair — Branch Manager — +91 88489 22249\n2. Prasanth K — Project Manager",
         category: "ecommerce",

@@ -24,6 +24,8 @@ export interface LeadImportRow {
   /** Optional — usually filled later by another app. */
   pitch: string;
   business_description: string;
+  /** Manual SWOT analysis (when AxiCore AI generation is unavailable). */
+  swot_analysis: string;
   /** "Decision Makers" cell as-is: one person (name, role, phone) per line. */
   decision_makers: string;
   category: CompanyCategory;
@@ -85,6 +87,7 @@ const COLUMN_ALIASES: Record<keyof Omit<LeadImportRow, "row">, string[]> = {
     "about",
     "about_business",
   ],
+  swot_analysis: ["swot_analysis", "swot", "swot_analysis_text", "swot_text"],
   decision_makers: [
     "decision_makers",
     "decision_maker",
@@ -346,6 +349,7 @@ export const mapLeadRecord = (
       industry: pick(record, COLUMN_ALIASES.industry),
       pitch: pick(record, COLUMN_ALIASES.pitch),
       business_description: pick(record, COLUMN_ALIASES.business_description),
+      swot_analysis: pick(record, COLUMN_ALIASES.swot_analysis),
       decision_makers: pick(record, COLUMN_ALIASES.decision_makers),
       category: normalizeCompanyCategory(pick(record, COLUMN_ALIASES.category)),
       lead_date: normalizeLeadDate(pick(record, COLUMN_ALIASES.lead_date)),

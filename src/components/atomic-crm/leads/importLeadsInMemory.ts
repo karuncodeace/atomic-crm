@@ -116,6 +116,7 @@ export const importLeadsInMemory = async (
           sector,
           pitch_point: lead.pitch || null,
           business_description: lead.business_description || null,
+          swot_analysis: lead.swot_analysis || null,
           decision_makers: lead.decision_makers || null,
           category: lead.category,
           website: lead.domain ? `https://${lead.domain}` : "",
@@ -134,6 +135,14 @@ export const importLeadsInMemory = async (
           nb_contacts: 0,
           nb_deals: 0,
         },
+      }));
+      if (lead.domain) companyByKey.set(`domain:${lead.domain}`, company);
+      companyByKey.set(`name:${company.name.toLowerCase()}`, company);
+    } else if (lead.swot_analysis && !company.swot_analysis) {
+      ({ data: company } = await dataProvider.update<Company>("companies", {
+        id: company.id,
+        data: { swot_analysis: lead.swot_analysis },
+        previousData: company,
       }));
       if (lead.domain) companyByKey.set(`domain:${lead.domain}`, company);
       companyByKey.set(`name:${company.name.toLowerCase()}`, company);
