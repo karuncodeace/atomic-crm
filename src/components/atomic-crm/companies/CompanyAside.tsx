@@ -33,6 +33,7 @@ import { useCompanySectors } from "./useCompanySectors";
 import { useGetSalesName } from "../sales/useGetSalesName";
 import { CompanyDocuments } from "../axicore/CompanyDocuments";
 import { getCompanyCategoryLabel } from "./companyCategory";
+import { SwotAnalysisAside } from "./SwotAnalysis";
 
 interface CompanyAsideProps {
   link?: string;
@@ -57,6 +58,7 @@ export const CompanyAside = ({ link = "edit" }: CompanyAsideProps) => {
 
       {/* AxiCore panel right below the lead details (owner, 2026-12-03) */}
       <CompanyDocuments companyId={record.id} />
+      <SwotAnalysisAside />
 
       <CompanyInfo record={record} />
 

@@ -60,6 +60,7 @@ export const generateCompanies = (db: Db, size = 55): Required<Company>[] => {
         "branding",
       ] as const),
       priority: random.arrayElement(["high", "medium", "low"]),
+      swot_analysis: null,
     };
   });
 };

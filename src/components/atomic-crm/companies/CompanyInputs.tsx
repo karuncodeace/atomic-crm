@@ -123,6 +123,13 @@ const CompanyLeadInputs = () => {
         helperText={false}
         className="[&_textarea]:min-h-24"
       />
+
+      <TextInput
+        source="swot_analysis"
+        multiline
+        helperText={false}
+        className="[&_textarea]:min-h-32"
+      />
     </div>
   );
 };

@@ -10,6 +10,7 @@ export const frenchCrmMessages = {
         pitch_point: "Argumentaire",
         business_description: "Description de l'activité",
         decision_makers: "Décideurs",
+        swot_analysis: "Analyse SWOT",
         category: "Catégorie",
         whatsapp_number: "Numéro WhatsApp",
         email: "E-mail",
@@ -56,6 +57,12 @@ export const frenchCrmMessages = {
         more: "Plus d'options de création",
         new: "Nouvelle entreprise",
         show: "Afficher l'entreprise",
+      },
+      swot: {
+        add: "Ajouter SWOT",
+        edit: "Modifier",
+        empty: "Pas encore de SWOT. Ajoutez-en un manuellement.",
+        placeholder: "Forces, Faiblesses, Opportunités, Menaces…",
       },
       create_hint:
         "Remplissez un prospect, ou importez-en plusieurs via un CSV.",

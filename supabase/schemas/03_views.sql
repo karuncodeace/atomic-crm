@@ -104,7 +104,8 @@ select
     c.business_description,
     c.priority,
     c.decision_makers,
-    c.category
+    c.category,
+    c.swot_analysis
 from public.companies c;
 
 create or replace view public.contacts_summary with (security_invoker = on) as

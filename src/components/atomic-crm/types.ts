@@ -235,6 +235,8 @@ export type Company = {
   /** Lead category (distinct from the sector / vertical). */
   category?: CompanyCategory;
   priority?: "high" | "medium" | "low" | null;
+  /** Manual SWOT analysis (when AxiCore AI generation is unavailable). */
+  swot_analysis?: string | null;
 } & Pick<RaRecord, "id">;
 
 export type EmailAndType = {

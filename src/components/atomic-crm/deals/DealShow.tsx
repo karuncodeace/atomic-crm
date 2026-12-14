@@ -38,6 +38,7 @@ import {
 import { CompanyDocuments } from "../axicore/CompanyDocuments";
 import { AsideSection } from "../misc/AsideSection";
 import { CompanyAvatar } from "../companies/CompanyAvatar";
+import { SwotAnalysisAside } from "../companies/SwotAnalysis";
 import { formatLocalizedDate } from "../misc/RelativeDate";
 import { NoteCreate } from "../notes/NoteCreate";
 import { NotesIterator } from "../notes/NotesIterator";
@@ -279,6 +280,7 @@ const DealCompanyAside = ({ dealId }: { dealId: Deal["id"] }) => {
       </Link>
       <ContextInfo record={company} />
       <CompanyDocuments companyId={company.id} dealId={dealId} />
+      <SwotAnalysisAside />
       <CompanyInfo record={company} />
       <DealPitch company={company} />
       <AdditionalInfo record={company} />

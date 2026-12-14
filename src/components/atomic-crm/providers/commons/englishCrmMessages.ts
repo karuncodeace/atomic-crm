@@ -8,6 +8,7 @@ export const englishCrmMessages = {
         pitch_point: "Pitch point",
         business_description: "Business description",
         decision_makers: "Decision makers",
+        swot_analysis: "SWOT analysis",
         category: "Category",
         whatsapp_number: "WhatsApp number",
         email: "Email",
@@ -54,6 +55,12 @@ export const englishCrmMessages = {
         more: "More create options",
         new: "New Company",
         show: "Show company",
+      },
+      swot: {
+        add: "Add SWOT",
+        edit: "Edit",
+        empty: "No SWOT yet. Add one manually.",
+        placeholder: "Strengths, Weaknesses, Opportunities, Threats…",
       },
       create_hint: "Fill in one lead, or import many from a CSV.",
       contacts: {

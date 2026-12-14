@@ -87,6 +87,21 @@ export const DealTableView = () => {
           </ReferenceField>
         </DataTable.Col>
         <DataTable.Col
+          label={translate("resources.companies.fields.swot_analysis", {
+            _: "SWOT analysis",
+          })}
+          disableSort
+          className="hidden lg:table-cell max-w-48"
+        >
+          <ReferenceField
+            source="company_id"
+            reference="companies"
+            link={false}
+          >
+            <DealSwotField />
+          </ReferenceField>
+        </DataTable.Col>
+        <DataTable.Col
           source="contact_ids"
           label={translate("resources.deals.fields.contact_ids", {
             _: "Contacts",
@@ -186,6 +201,19 @@ const DealPitchField = () => {
       className="block max-w-56 truncate text-sm"
     >
       {record.pitch_point}
+    </span>
+  );
+};
+
+const DealSwotField = () => {
+  const record = useRecordContext<{ swot_analysis?: string | null }>();
+  const text = record?.swot_analysis?.trim();
+  if (!text) {
+    return <span className="text-muted-foreground">—</span>;
+  }
+  return (
+    <span title={text} className="block max-w-48 truncate text-sm">
+      {text}
     </span>
   );
 };

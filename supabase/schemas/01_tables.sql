@@ -41,7 +41,9 @@ create table public.companies (
     category text default 'not_categorized' not null
         check (category in ('not_categorized', 'ecommerce', 'branding')),
     priority text default 'medium'
-        check (priority is null or priority in ('high', 'medium', 'low'))
+        check (priority is null or priority in ('high', 'medium', 'low')),
+    -- Manual SWOT when AxiCore AI generation is unavailable
+    swot_analysis text
 );
 
 create table public.contacts (
