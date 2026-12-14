@@ -33,8 +33,7 @@ type SortKey =
   | "open_calls"
   | "calls_month"
   | "connect_rate"
-  | "interested_month"
-  | "leads";
+  | "interested_month";
 
 type RoleFilter = "all" | "bde" | "manager";
 
@@ -63,7 +62,6 @@ const COLUMNS: Column[] = [
   { key: "calls_month", fallback: "Calls (month)" },
   { key: "connect_rate", fallback: "Connect rate" },
   { key: "interested_month", fallback: "Interested (month)" },
-  { key: "leads", fallback: "Open leads" },
 ];
 
 const TargetProgress = ({ done, target }: { done: number; target: number }) => {
@@ -342,7 +340,6 @@ export const TeamTable = ({ stats }: { stats: DashboardStats | undefined }) => {
                     <td className="px-3 py-3 tabular-nums">
                       {member.interested_month}
                     </td>
-                    <td className="px-3 py-3 tabular-nums">{member.leads}</td>
                     <td
                       className="py-3 pr-5"
                       onClick={(event) => event.stopPropagation()}

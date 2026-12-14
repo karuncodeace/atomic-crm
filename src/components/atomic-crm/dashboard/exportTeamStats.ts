@@ -12,7 +12,6 @@ const HEADER = [
   "Calls this month",
   "Connect rate this month (%)",
   "Interested this month",
-  "Open leads",
 ];
 
 const escapeCell = (value: string | number): string => {
@@ -33,7 +32,6 @@ export const exportTeamStats = (stats: DashboardStats): void => {
     member.calls_month,
     percent(member.connected_month, member.calls_month),
     member.interested_month,
-    member.leads,
   ]);
   const csv = [HEADER, ...rows]
     .map((row) => row.map(escapeCell).join(","))
